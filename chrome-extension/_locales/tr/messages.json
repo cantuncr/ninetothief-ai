@@ -1,15 +1,15 @@
 {
   "extName": {
-    "message": "Nine to Thief: Beklerken Oyna"
+    "message": "Nine to Thief: Yapay Zekâ Yazarken Oyna"
   },
   "extDesc": {
-    "message": "Yapay zekâ sohbeti cevabını yazarken 90 saniyelik bir Nine to Thief turu at. Cevap hazır olunca haber verir."
+    "message": "ChatGPT, Claude ya da Gemini cevabını yazarken 90 saniyelik bir soygun oyna. Cevap hazır olunca bir \"ding\" haber verir."
   },
   "play": {
-    "message": "Beklerken oyna"
+    "message": "Mesaiye gir"
   },
   "playSub": {
-    "message": "90 saniyelik turlar"
+    "message": "O yazarken 90 saniyelik soygun"
   },
   "hide": {
     "message": "Bu sekmede gizle"
@@ -18,7 +18,7 @@
     "message": "Nine to Thief · Hızlı Mesai"
   },
   "popOut": {
-    "message": "Ayrı pencerede aç"
+    "message": "Ayrı pencere"
   },
   "bigger": {
     "message": "Büyüt / küçült"
@@ -28,5 +28,68 @@
   },
   "ready": {
     "message": "Cevap hazır"
+  },
+  "writing": {
+    "message": "Yapay zekâ yazıyor"
+  },
+  "cmdOpen": {
+    "message": "Oyunu aç"
+  },
+  "tagline": {
+    "message": "Yapay zekân düşünüyor. Buzdolabını çal."
+  },
+  "welcomeT": {
+    "message": "İşe alındın!"
+  },
+  "welcomeB": {
+    "message": "ChatGPT, Claude ya da Gemini’yi aç ve uzun bir şey sor. Köşede sarı bir not belirir — cevap yazılırken oynamak için tıkla."
+  },
+  "playNow": {
+    "message": "Şimdi oyna"
+  },
+  "shortcut": {
+    "message": "Kısayol"
+  },
+  "optOn": {
+    "message": "Yapay zekâ sitelerinde göster"
+  },
+  "optOnS": {
+    "message": "Cevap yazılırken köşede not belirir"
+  },
+  "optAuto": {
+    "message": "Oyunu kendisi açsın"
+  },
+  "optAutoS": {
+    "message": "Notu atla: yapay zekâ başlar başlamaz oyun açılsın"
+  },
+  "optSound": {
+    "message": "Cevap hazır olunca ding"
+  },
+  "optDelay": {
+    "message": "Şu kadar sonra göster"
+  },
+  "optDelayS": {
+    "message": "Hızlı cevaplarda hiç rahatsız etmez"
+  },
+  "optSize": {
+    "message": "Oyun penceresi"
+  },
+  "small": {
+    "message": "Küçük"
+  },
+  "big": {
+    "message": "Büyük"
+  },
+  "sitesT": {
+    "message": "Siteler"
+  },
+  "allSettings": {
+    "message": "Tüm ayarlar"
+  },
+  "privacy": {
+    "message": "Gizlilik: sohbetlerini asla okumayız"
+  },
+  "saved": {
+    "message": "Kaydedildi ✓"
   }
 }

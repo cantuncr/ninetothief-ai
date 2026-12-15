@@ -1,15 +1,15 @@
 {
   "extName": {
-    "message": "Nine to Thief: Play While You Wait"
+    "message": "Nine to Thief: Play While AI Writes"
   },
   "extDesc": {
-    "message": "While an AI chat is writing its answer, play a 90-second round of Nine to Thief. Tells you when the answer is ready."
+    "message": "While ChatGPT, Claude or Gemini writes its answer, play a 90-second heist. A ding tells you when the answer is ready."
   },
   "play": {
-    "message": "Play while you wait"
+    "message": "Clock in"
   },
   "playSub": {
-    "message": "90-second rounds"
+    "message": "A 90-second heist while it writes"
   },
   "hide": {
     "message": "Hide for this tab"
@@ -28,5 +28,68 @@
   },
   "ready": {
     "message": "Answer ready"
+  },
+  "writing": {
+    "message": "AI is writing"
+  },
+  "cmdOpen": {
+    "message": "Open the game"
+  },
+  "tagline": {
+    "message": "Your AI is thinking. Steal the fridge."
+  },
+  "welcomeT": {
+    "message": "You're hired!"
+  },
+  "welcomeB": {
+    "message": "Open ChatGPT, Claude or Gemini and ask something long. A yellow note appears in the corner — click it to play while the answer is written."
+  },
+  "playNow": {
+    "message": "Play now"
+  },
+  "shortcut": {
+    "message": "Shortcut"
+  },
+  "optOn": {
+    "message": "Show on AI chat sites"
+  },
+  "optOnS": {
+    "message": "The note appears while an answer is being written"
+  },
+  "optAuto": {
+    "message": "Open the game by itself"
+  },
+  "optAutoS": {
+    "message": "Skip the note: start playing as soon as the AI starts"
+  },
+  "optSound": {
+    "message": "Ding when the answer is ready"
+  },
+  "optDelay": {
+    "message": "Show after"
+  },
+  "optDelayS": {
+    "message": "Quick answers never bother you"
+  },
+  "optSize": {
+    "message": "Game window"
+  },
+  "small": {
+    "message": "Small"
+  },
+  "big": {
+    "message": "Large"
+  },
+  "sitesT": {
+    "message": "Sites"
+  },
+  "allSettings": {
+    "message": "All settings"
+  },
+  "privacy": {
+    "message": "Privacy: we never read your chats"
+  },
+  "saved": {
+    "message": "Saved ✓"
   }
 }
