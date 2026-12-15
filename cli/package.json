@@ -4,8 +4,7 @@
   "description": "Play a quick round of Nine to Thief (a 3D party game) while your build, tests or AI agent are working. Works with Claude Code hooks and any CLI.",
   "bin": {
     "ninetothief": "bin/ninetothief.js",
-    "nine2thief": "bin/ninetothief.js",
-    "mesai-wait": "bin/ninetothief.js"
+    "nine2thief": "bin/ninetothief.js"
   },
   "files": [
     "bin/",
@@ -28,10 +27,23 @@
     "wait",
     "codex",
     "gemini",
-    "aider"
+    "aider",
+    "cursor",
+    "copilot",
+    "vscode",
+    "party-game",
+    "quick-shift"
   ],
   "author": "CTSS LLC",
   "license": "MIT",
   "homepage": "https://ninetothief.onrender.com",
-  "dependencies": {}
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cantuncr/ninetothief-ai.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/cantuncr/ninetothief-ai/issues"
+  }
 }

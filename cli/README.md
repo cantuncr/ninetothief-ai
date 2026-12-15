@@ -1,6 +1,6 @@
 # ninetothief
 
-Command names: `ninetothief`, short `nine2thief` (`mesai-wait` still works as an old alias).
+Command names: `ninetothief`, short `nine2thief`.
 
 Play a 90-second round of **Nine to Thief: Quick Shift** while your build, test suite or AI agent is working.
 When the work is done, the game shows a banner: *"Your command finished"* or *"Claude is done!"*.
