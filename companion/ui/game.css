@@ -1,0 +1,12 @@
+:root { --bar: #1d1a2b; --fg: #f4f1ff; --ok: #2fbf71; --warn: #f5a623; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--fg); font: 12px/1.2 -apple-system, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+#bar { height: 26px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 8px; background: var(--bar); -webkit-app-region: drag; user-select: none; }
+#bar button { -webkit-app-region: no-drag; background: transparent; color: var(--fg); border: 0; width: 24px; height: 22px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+#bar button:hover { background: rgba(255,255,255,.15); }
+#status { opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#banner { padding: 2px 8px; border-radius: 10px; font-weight: 600; white-space: nowrap; -webkit-app-region: no-drag; cursor: pointer; }
+#banner.ok { background: var(--ok); color: #fff; }
+#banner.wait { background: var(--warn); color: #222; }
+.grow { flex: 1; }
+iframe { flex: 1; border: 0; width: 100%; display: block; background: #000; }

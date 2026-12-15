@@ -1,0 +1,7 @@
+{
+  "cmd.play": "Play while AI works",
+  "cmd.setup": "Set up AI integrations",
+  "cfg.gameUrl": "Game server address (Quick Shift mode is added automatically).",
+  "cfg.statusBar": "Show the \"Play while AI works\" button in the status bar.",
+  "cfg.companion": "If the Nine to Thief Companion app is running, open the game in its always-on-top window instead of an editor tab."
+}

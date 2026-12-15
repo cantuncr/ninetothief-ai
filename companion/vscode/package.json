@@ -1,0 +1,36 @@
+{
+  "name": "ninetothief",
+  "displayName": "Nine to Thief — Play while AI works",
+  "description": "Play a 90-second round of Nine to Thief (a 3D party game) while your AI agent works. One click sets up hooks for Copilot, Claude Code, Cursor, Codex, Gemini, Windsurf/Devin, Kiro and more.",
+  "version": "0.1.0",
+  "publisher": "ctss",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "icon": "media/icon.png",
+  "homepage": "https://ninetothief.example.com",
+  "repository": { "type": "git", "url": "https://github.com/cantuncr/ninetothief-ai.git" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "keywords": ["game", "ai", "copilot", "claude", "agent", "break", "hooks"],
+  "main": "./extension.js",
+  "l10n": "./l10n",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["ui", "workspace"],
+  "contributes": {
+    "commands": [
+      { "command": "nineToThief.play", "title": "%cmd.play%", "category": "Nine to Thief" },
+      { "command": "nineToThief.setup", "title": "%cmd.setup%", "category": "Nine to Thief" }
+    ],
+    "configuration": {
+      "title": "Nine to Thief",
+      "properties": {
+        "nineToThief.gameUrl": { "type": "string", "default": "https://ninetothief.example.com", "description": "%cfg.gameUrl%" },
+        "nineToThief.showStatusBar": { "type": "boolean", "default": true, "description": "%cfg.statusBar%" },
+        "nineToThief.preferCompanion": { "type": "boolean", "default": true, "description": "%cfg.companion%" }
+      }
+    }
+  },
+  "scripts": {
+    "prepack": "node ../scripts/sync.js",
+    "package": "npx --yes @vscode/vsce@3 package --no-dependencies"
+  }
+}

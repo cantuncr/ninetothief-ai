@@ -1,0 +1,10 @@
+#!/bin/sh
+# ntt-notify — finds a Node runtime and runs ntt-notify.js next to this file (read that file: it is short).
+# AI tools started from the Dock/Start menu often have no `node` on PATH, so the installer writes the runtime it was
+# run with into BAKED below. Electron's binary works too (ELECTRON_RUN_AS_NODE=1). Never fails, never blocks.
+BAKED=""
+DIR=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+for N in "$NTT_NODE" "$BAKED" "$(command -v node 2>/dev/null)" /opt/homebrew/bin/node /usr/local/bin/node "$HOME/.volta/bin/node" /usr/bin/node; do
+  if [ -n "$N" ] && [ -x "$N" ]; then ELECTRON_RUN_AS_NODE=1 exec "$N" "$DIR/ntt-notify.js" "$@"; fi
+done
+exit 0  # no runtime found: do nothing (stdin is simply never read)

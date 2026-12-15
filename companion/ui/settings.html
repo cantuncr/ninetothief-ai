@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Nine to Thief</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main>
+  <h1 data-t="set.title"></h1>
+  <section>
+    <h2 data-t="set.general"></h2>
+    <label><span data-t="set.gameUrl"></span><input id="gameUrl" type="url"></label>
+    <label><span data-t="set.debounce"></span><input id="debounceSec" type="number" min="0" max="600"></label>
+    <label><span data-t="set.idle"></span><input id="idleMin" type="number" min="1" max="600"></label>
+    <label><span data-t="set.hotkey"></span><input id="hotkey" type="text"><small data-t="set.hotkey.help"></small></label>
+    <label class="row"><input id="osNotifications" type="checkbox"><span data-t="set.notif"></span></label>
+    <label class="row"><input id="login" type="checkbox"><span data-t="set.login"></span></label>
+    <label class="row"><input id="experimentalWatcher" type="checkbox"><span data-t="set.watcher"></span></label>
+    <label><span data-t="set.lang"></span><select id="lang"></select></label>
+    <p><button id="save" data-t="set.save"></button> <span id="saved" hidden data-t="set.saved"></span></p>
+  </section>
+  <section>
+    <h2 data-t="set.integrations"></h2>
+    <p class="help" data-t="set.int.help"></p>
+    <table id="tools"><tbody></tbody></table>
+    <pre id="diff" hidden></pre>
+    <p id="diffBtns" hidden><button id="apply" data-t="int.apply"></button> <button id="cancel" data-t="int.cancel"></button></p>
+    <p id="msg" role="status"></p>
+  </section>
+  <section>
+    <h2 data-t="set.privacy"></h2>
+    <p class="help" data-t="set.privacy.text"></p>
+    <p class="help" id="info"></p>
+  </section>
+</main>
+<script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; --bg: #faf9fd; --fg: #1d1a2b; --mut: #6b6880; --line: #e3e0ee; --acc: #6b4ee6; --ok: #2fbf71; }
+@media (prefers-color-scheme: dark) { :root { --bg: #17151f; --fg: #f1eefb; --mut: #a29fb5; --line: #2d2a3a; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 16px 20px 32px; }
+h1 { font-size: 20px; } h2 { font-size: 15px; margin-top: 24px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+label { display: block; margin: 10px 0; } label > span { display: block; color: var(--mut); font-size: 13px; }
+label.row { display: flex; gap: 8px; align-items: center; } label.row > span { color: var(--fg); display: inline; }
+input[type=url], input[type=text], input[type=number], select { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+input[type=number] { width: 120px; }
+small, .help { color: var(--mut); font-size: 12px; }
+button { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--acc); background: var(--acc); color: #fff; font: inherit; cursor: pointer; }
+button.ghost { background: transparent; color: var(--acc); }
+table { width: 100%; border-collapse: collapse; } td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.st { color: var(--mut); font-size: 12px; } .beta { font-size: 11px; padding: 0 6px; border-radius: 8px; background: #f5a62333; color: #b06d00; margin-left: 4px; cursor: help; }
+.on { color: var(--ok); font-weight: 600; }
+pre { background: #0001; padding: 8px; border-radius: 6px; overflow: auto; max-height: 320px; font-size: 12px; }
+#saved { color: var(--ok); }

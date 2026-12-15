@@ -1,0 +1,37 @@
+{
+  "name": "ninetothief",
+  "version": "0.1.0",
+  "description": "Play a quick round of Nine to Thief (a 3D party game) while your build, tests or AI agent are working. Works with Claude Code hooks and any CLI.",
+  "bin": {
+    "ninetothief": "bin/ninetothief.js",
+    "nine2thief": "bin/ninetothief.js",
+    "mesai-wait": "bin/ninetothief.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md"
+  ],
+  "scripts": {
+    "prepack": "node ../../companion/scripts/sync.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude-code",
+    "hooks",
+    "cli",
+    "ai",
+    "agent",
+    "game",
+    "wait",
+    "codex",
+    "gemini",
+    "aider"
+  ],
+  "author": "CTSS LLC",
+  "license": "MIT",
+  "homepage": "https://ninetothief.example.com",
+  "dependencies": {}
+}

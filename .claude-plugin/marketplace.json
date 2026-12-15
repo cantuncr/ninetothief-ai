@@ -1,0 +1,14 @@
+{
+  "name": "ninetothief",
+  "owner": { "name": "CTSS LLC" },
+  "metadata": { "description": "Nine to Thief: play a quick round of a 3D party game while Claude works." },
+  "plugins": [
+    {
+      "name": "ninetothief",
+      "source": "./plugins/ninetothief",
+      "description": "Opens a small Nine to Thief game window when Claude works for a while and tells you when it is done. Sends only start/stop/wait events, never your prompts.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

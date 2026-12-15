@@ -1,0 +1,5 @@
+node_modules/
+release/
+*.vsix
+companion/vscode/lib/
+.DS_Store

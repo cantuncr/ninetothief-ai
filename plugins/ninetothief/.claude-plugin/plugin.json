@@ -1,0 +1,8 @@
+{
+  "name": "ninetothief",
+  "version": "0.1.0",
+  "description": "Play Nine to Thief while Claude works: the game opens after ~12 s of work and shows \"Claude finished\" when the answer is ready. Only start/stop/wait events are sent (to 127.0.0.1); prompts and answers are never read.",
+  "author": { "name": "CTSS LLC" },
+  "homepage": "https://ninetothief.example.com",
+  "keywords": ["game", "hooks", "notification", "break"]
+}

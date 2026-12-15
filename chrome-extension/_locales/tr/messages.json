@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Nine to Thief: Beklerken Oyna"
+  },
+  "extDesc": {
+    "message": "Yapay zekâ sohbeti cevabını yazarken 90 saniyelik bir Nine to Thief turu at. Cevap hazır olunca haber verir."
+  },
+  "play": {
+    "message": "Beklerken oyna"
+  },
+  "playSub": {
+    "message": "90 saniyelik turlar"
+  },
+  "hide": {
+    "message": "Bu sekmede gizle"
+  },
+  "panelTitle": {
+    "message": "Nine to Thief · Hızlı Mesai"
+  },
+  "popOut": {
+    "message": "Ayrı pencerede aç"
+  },
+  "bigger": {
+    "message": "Büyüt / küçült"
+  },
+  "close": {
+    "message": "Kapat"
+  },
+  "ready": {
+    "message": "Cevap hazır"
+  }
+}

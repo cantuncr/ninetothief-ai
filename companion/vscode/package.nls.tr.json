@@ -1,0 +1,7 @@
+{
+  "cmd.play": "Yapay zekâ çalışırken oyna",
+  "cmd.setup": "Yapay zekâ entegrasyonlarını kur",
+  "cfg.gameUrl": "Oyun sunucusunun adresi (Hızlı Mesai modu otomatik eklenir).",
+  "cfg.statusBar": "Durum çubuğunda \"Yapay zekâ çalışırken oyna\" düğmesini göster.",
+  "cfg.companion": "Nine to Thief Companion uygulaması açıksa oyunu düzenleyici sekmesi yerine onun her zaman üstte duran penceresinde aç."
+}

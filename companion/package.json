@@ -1,0 +1,41 @@
+{
+  "name": "ninetothief-companion",
+  "productName": "Nine to Thief Companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nine to Thief — play while your AI works. Tray app that opens a small game window while AI coding tools are busy.",
+  "main": "main.js",
+  "author": "CTSS LLC",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "node test/e2e.mjs",
+    "dist": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "yaml": "^2.6.0"
+  },
+  "build": {
+    "appId": "com.ctss.ninetothief.companion",
+    "productName": "Nine to Thief Companion",
+    "copyright": "© 2026 CTSS LLC",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.js", "package.json", "core/**", "ui/**", "locales/**", "adapters/**", "notify/**", "watcher/**", "!**/*.md"],
+    "asarUnpack": ["notify/**", "watcher/**"],
+    "mac": {
+      "target": ["dmg", "zip"], "category": "public.app-category.games",
+      "hardenedRuntime": true, "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist", "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": { "LSUIElement": true, "NSAppleEventsUsageDescription": "Only used by the experimental watcher to see whether a chat app shows a Stop button." }
+    },
+    "win": { "target": ["nsis"] },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "linux": { "target": ["AppImage"], "category": "Game" }
+  }
+}

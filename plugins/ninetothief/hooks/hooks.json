@@ -1,0 +1,17 @@
+{
+  "description": "Nine to Thief: tell the companion app (or, without it, the ninetothief CLI) when Claude starts, finishes or needs you. ntt-notify discards the hook input without reading it.",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/ntt-notify claude start --fallback-npx", "async": true } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/ntt-notify claude stop --fallback-npx", "async": true } ] }
+    ],
+    "StopFailure": [
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/ntt-notify claude stop --fallback-npx", "async": true } ] }
+    ],
+    "Notification": [
+      { "matcher": "permission_prompt|elicitation_dialog", "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/ntt-notify claude wait", "async": true } ] }
+    ]
+  }
+}

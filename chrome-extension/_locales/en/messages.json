@@ -1,0 +1,32 @@
+{
+  "extName": {
+    "message": "Nine to Thief: Play While You Wait"
+  },
+  "extDesc": {
+    "message": "While an AI chat is writing its answer, play a 90-second round of Nine to Thief. Tells you when the answer is ready."
+  },
+  "play": {
+    "message": "Play while you wait"
+  },
+  "playSub": {
+    "message": "90-second rounds"
+  },
+  "hide": {
+    "message": "Hide for this tab"
+  },
+  "panelTitle": {
+    "message": "Nine to Thief · Quick Shift"
+  },
+  "popOut": {
+    "message": "Pop out"
+  },
+  "bigger": {
+    "message": "Bigger / smaller"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "ready": {
+    "message": "Answer ready"
+  }
+}

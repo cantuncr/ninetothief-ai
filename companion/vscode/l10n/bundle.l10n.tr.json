@@ -1,0 +1,16 @@
+{
+  "🕵️ Play while AI works": "🕵️ Yapay zekâ çalışırken oyna",
+  "Play Nine to Thief while your AI agent works. Signals come from the hooks set up with \"Set up AI integrations\".": "Yapay zekân çalışırken Nine to Thief oyna. Sinyaller \"Yapay zekâ entegrasyonlarını kur\" ile eklenen kancalardan gelir.",
+  "Opened in the Nine to Thief companion window.": "Nine to Thief companion penceresinde açıldı.",
+  "Pick the AI tools to connect (unchecked = remove)": "Bağlanacak yapay zekâ araçlarını seç (işaretsiz = kaldır)",
+  "installed": "kurulu",
+  "not installed": "kurulu değil",
+  "connected": "bağlı",
+  "Connect {0}?": "{0} bağlansın mı?",
+  "Remove {0}?": "{0} kaldırılsın mı?",
+  "These files change (a backup is written next to each one). The diff is open in the editor.": "Şu dosyalar değişecek (her birinin yanına yedek yazılır). Fark düzenleyicide açık.",
+  "Apply": "Uygula",
+  "{0}: done": "{0}: tamam",
+  "{0}: {1}": "{0}: {1}",
+  "{0}: nothing to change": "{0}: değişecek bir şey yok"
+}
