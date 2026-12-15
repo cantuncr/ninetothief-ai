@@ -134,7 +134,7 @@ the first release (the brand icon is in `presskit/brand/`).
   Antigravity, Kiro and VSCodium install from Open VSX. `cd vscode && npm run package` builds the `.vsix` locally.
 - **Claude Code plugin:** push `claude-plugin/` as the root of a public GitHub repo; replace `cantuncr/ninetothief-ai` above.
 - **CLI:** `npm publish` from `tools/cli` (its `prepack` bundles `lib/`), see `tools/cli/README.md`.
-- Replace the placeholder game URL `https://ninetothief.example.com` (`core/config.js`, `vscode/package.json`,
+- Replace the placeholder game URL `https://ninetothief.onrender.com` (`core/config.js`, `vscode/package.json`,
   plugin homepage, `tools/cli`) and the companion download URL in `tools/cli/bin/integrate.js`.
 
 ## Files

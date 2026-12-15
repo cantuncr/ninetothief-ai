@@ -10,7 +10,7 @@ function adapters() {
   }
   throw new Error('adapters not found (run `node companion/scripts/sync.js`)');
 }
-const COMPANION_URL = 'https://ninetothief.example.com/companion'; // TODO(owner): download page of the companion app
+const COMPANION_URL = 'https://ninetothief.onrender.com/landing/#p-desk'; // landing section with the companion download
 const out = s => process.stderr.write(s + '\n');
 const HOTKEY = process.platform === 'darwin' ? '⌥⌘9' : 'Ctrl+Alt+9';
 

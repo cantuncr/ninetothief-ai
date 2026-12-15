@@ -3,7 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 
 const DEFAULTS = {
-  gameUrl: 'https://ninetothief.example.com', // TODO(owner): the public game server once deployed
+  gameUrl: 'https://ninetothief.onrender.com', // free Render server for now; swap for the final domain
   debounceSec: 12,          // a session must work this long before the game opens
   idleMin: 30,              // a start without stop for this long is marked idle
   hotkey: 'Alt+CommandOrControl+9',

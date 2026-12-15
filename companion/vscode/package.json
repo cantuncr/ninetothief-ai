@@ -6,7 +6,7 @@
   "publisher": "ctss",
   "license": "SEE LICENSE IN LICENSE.txt",
   "icon": "media/icon.png",
-  "homepage": "https://ninetothief.example.com",
+  "homepage": "https://ninetothief.onrender.com",
   "repository": { "type": "git", "url": "https://github.com/cantuncr/ninetothief-ai.git" },
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Other"],
@@ -23,7 +23,7 @@
     "configuration": {
       "title": "Nine to Thief",
       "properties": {
-        "nineToThief.gameUrl": { "type": "string", "default": "https://ninetothief.example.com", "description": "%cfg.gameUrl%" },
+        "nineToThief.gameUrl": { "type": "string", "default": "https://ninetothief.onrender.com", "description": "%cfg.gameUrl%" },
         "nineToThief.showStatusBar": { "type": "boolean", "default": true, "description": "%cfg.statusBar%" },
         "nineToThief.preferCompanion": { "type": "boolean", "default": true, "description": "%cfg.companion%" }
       }

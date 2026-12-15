@@ -7,7 +7,7 @@ When the answer is finished, the game shows **"Answer ready"** (dismiss with "Go
 
 ## Load it unpacked (development)
 
-1. Set `gameUrl` in `sites.js` to the game server (default is a placeholder: `https://ninetothief.example.com/?quick=1&src=ext`).
+1. Set `gameUrl` in `sites.js` to the game server (default is a placeholder: `https://ninetothief.onrender.com/?quick=1&src=ext`).
    For a local server: `http://localhost:8080/?quick=1&src=ext`.
 2. Chrome → `chrome://extensions` → turn on **Developer mode** (top right).
 3. **Load unpacked** → pick this `tools/extension` folder.

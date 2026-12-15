@@ -22,7 +22,7 @@ function companionOpen() {
   });
 }
 function gameUrl() {
-  const u = new URL(vscode.workspace.getConfiguration('nineToThief').get('gameUrl') || 'https://ninetothief.example.com');
+  const u = new URL(vscode.workspace.getConfiguration('nineToThief').get('gameUrl') || 'https://ninetothief.onrender.com');
   u.searchParams.set('quick', '1'); u.searchParams.set('src', 'vscode'); return u;
 }
 let panel = null;

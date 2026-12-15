@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process');
 
-const DEFAULT_SERVER = 'https://ninetothief.example.com'; // TODO(owner): the public game server once it is deployed
+const DEFAULT_SERVER = 'https://ninetothief.onrender.com'; // free Render server for now; swap for the final domain
 const STATE_DIR = process.env.NINETOTHIEF_HOME || process.env.MESAI_WAIT_HOME || path.join(os.homedir(), '.ninetothief');
 const STATE_FILE = path.join(STATE_DIR, 'state.json');
 const HOOK_DELAY = 15; // seconds a Claude prompt must run before the game opens (short answers never open it)

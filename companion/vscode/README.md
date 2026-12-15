@@ -26,6 +26,6 @@ sends only `{tool, event: start|stop|wait, time}` to 127.0.0.1. The extension it
 
 | Setting | Default | |
 | --- | --- | --- |
-| `nineToThief.gameUrl` | `https://ninetothief.example.com` | game server |
+| `nineToThief.gameUrl` | `https://ninetothief.onrender.com` | game server |
 | `nineToThief.showStatusBar` | `true` | show the status bar button |
 | `nineToThief.preferCompanion` | `true` | use the companion window when it runs |

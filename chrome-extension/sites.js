@@ -4,7 +4,7 @@
 // To fix a broken site: open it, start a long answer, right-click the Stop button > Inspect, add a selector below.
 globalThis.MESAI_SITES = globalThis.MESAI_SITES || {
   // the game in Quick Play mode (compact layout). TODO(owner): the real server address
-  gameUrl: 'https://ninetothief.example.com/?quick=1&src=ext',
+  gameUrl: 'https://ninetothief.onrender.com/?quick=1&src=ext',
   sites: [
     { id: 'chatgpt', hosts: ['chatgpt.com', 'chat.openai.com'],
       generating: ['button[data-testid="stop-button"]', 'button[aria-label="Stop streaming"]', 'button[aria-label*="Stop generating" i]'] },
