@@ -149,8 +149,8 @@ function onSessionEvent(type, s) {
 }
 
 // ---------------------------------------------------------------- tray
-// tray icon: a deadpan office head (template PNGs in ui/tray, follow the menu bar's light/dark look)
-//   idle: eyes ahead · working: sneaky side glances + elapsed time next to it · done: ✓ badge · needs you: ! badge
+// tray icon: the 9-TO-5 mark (template PNGs in ui/tray, follow the menu bar's light/dark look)
+//   idle: 9TO5 · working: three hopping dots under TO + elapsed time next to it · done: ✓ badge · needs you: ! badge
 const trayImgs = {};
 function icon(state = 'idle', frame = 0) {
   const n = state === 'working' ? 'trayWork' + (frame % 6) : state === 'done' ? 'trayDone' : state === 'wait' ? 'trayWait' : 'trayIdle';
