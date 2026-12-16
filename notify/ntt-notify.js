@@ -72,8 +72,10 @@ function fallback() {
   const sub = { start: 'prompt', stop: 'stop' }[event];
   if (!argv || !sub) return finish();
   try {
+    // hooks often run with a bare PATH (GUI apps): put our own node first so `npx` (#!/usr/bin/env node) can start
+    const env = Object.assign({}, process.env, { PATH: path.dirname(process.execPath) + path.delimiter + (process.env.PATH || '') });
     require('child_process').spawn(argv[0], argv.slice(1).concat(['hook', sub, '--src', tool]),
-      { stdio: 'ignore', detached: true, windowsHide: true, shell: process.platform === 'win32' }).unref();
+      { stdio: 'ignore', detached: true, windowsHide: true, env, shell: process.platform === 'win32' }).unref();
   } catch (e) { /* ignore */ }
   finish();
 }
