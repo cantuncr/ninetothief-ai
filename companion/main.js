@@ -8,6 +8,8 @@ const { Sessions } = require('./core/sessions');
 const { startListener } = require('./core/listener');
 const I18N = require('./core/i18n');
 const A = require('./adapters');
+const { Stats } = require('./core/stats');
+const { Worker } = require('worker_threads');
 const watcher = require('./watcher');
 
 const env = process.env;
@@ -24,6 +26,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); }
 const FIRST_RUN = !fs.existsSync(path.join(config.home(env), 'settings.json'));
 let S = config.load(env), t = I18N.make('en'), tray = null, gameWin = null, settingsWin = null, listener = null, sessions = null;
 let attention = false, gameReady = false; const pending = [];
+let stats = null, panelWin = null, usageCache = null, usageAt = 0, usageBusy = false, usageWorker = null, lastDone = null; // lastDone: {tool, ms, at}
 const toolName = id => { if (id === 'manual') return t('tool.manual'); const x = A.TOOLS.find(x => x.id === id); return x ? x.name.replace(/ \(.*\)$/, '') : id; };
 const saveSettings = () => config.save(S, env);
 const paused = () => S.pausedUntil > Date.now();
@@ -53,8 +56,11 @@ function openGame(src, { focus = false } = {}) {
   gameWin.once('ready-to-show', () => { if (!TEST) focus ? gameWin.show() : gameWin.showInactive(); }); // never steal focus from the editor unless asked
   let saveT = 0; const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (gameWin && !gameWin.isDestroyed()) { S.window = gameWin.getBounds(); saveSettings(); } }, 400); };
   gameWin.on('moved', remember); gameWin.on('resized', remember);
-  gameWin.on('focus', () => { clearAttention(); clearTimeout(hideT); });
-  gameWin.on('closed', () => { gameWin = null; gameReady = false; refreshTray(); report('window-closed'); });
+  gameWin.on('focus', () => { clearAttention(); clearTimeout(hideT); if (stats) stats.playStart(); });
+  gameWin.on('blur', () => { if (stats) stats.playStop(); });
+  gameWin.on('hide', () => { if (stats) stats.playStop(); });
+  if (stats) stats.opened();
+  gameWin.on('closed', () => { if (stats) stats.playStop(); gameWin = null; gameReady = false; refreshTray(); report('window-closed'); });
   gameWin.__url = url;
   report('window-open', { url, bounds: b });
   refreshTray();
@@ -96,7 +102,7 @@ function notify(title, body) {
 }
 function setAttention(on) {
   attention = on;
-  if (tray) { tray.setImage(icon(on)); if (process.platform === 'darwin') tray.setTitle(on ? '✅' : ''); }
+  updateTrayIcon(); pushPanel();
   if (on && gameWin && !gameWin.isDestroyed() && !gameWin.isFocused()) gameWin.flashFrame(true);
 }
 // after the AI is done: tuck the window away unless the player is in it (focused) or another session is still working
@@ -120,6 +126,8 @@ function onSessionEvent(type, s) {
     if (gameWin) toGame({ type: 'game', payload: { type: 'mesai:generating', src: s.tool } });
   } else if (type === 'stop') {
     if (s.untracked) return;
+    if (stats && s.duration) stats.task(s.duration);
+    lastDone = { tool: s.tool, ms: s.duration || 0, at: Date.now() };
     const shown = gameWin && !gameWin.isDestroyed();
     if (!shown && !s.opened) return;             // short task: the game never opened, nothing to say
     if (shown) {
@@ -141,19 +149,85 @@ function onSessionEvent(type, s) {
 }
 
 // ---------------------------------------------------------------- tray
-function icon(active) { // drawn at runtime: a small "9" badge (template image on macOS)
-  const size = 32, buf = Buffer.alloc(size * size * 4);
-  const on = (x, y) => {
-    const cx = 16, cy = 16, dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
-    if (active) return r < 13;                                   // filled dot when something needs you
-    const ring = r > 10 && r < 14, eyeL = Math.hypot(x - 11, y - 14) < 3, eyeR = Math.hypot(x - 21, y - 14) < 3, brim = y > 7 && y < 10 && x > 6 && x < 26;
-    return ring || eyeL || eyeR || brim;
-  };
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = (y * size + x) * 4; if (on(x, y)) { buf[i] = buf[i + 1] = buf[i + 2] = 0; buf[i + 3] = 255; } }
-  const img = nativeImage.createFromBitmap(buf, { width: size, height: size, scaleFactor: 2 });
-  if (process.platform === 'darwin') img.setTemplateImage(true);
-  return img;
+// tray icon: a deadpan office head (template PNGs in ui/tray, follow the menu bar's light/dark look)
+//   idle: eyes ahead · working: sneaky side glances + elapsed time next to it · done: ✓ badge · needs you: ! badge
+const trayImgs = {};
+function icon(state = 'idle', frame = 0) {
+  const n = state === 'working' ? 'trayWork' + (frame % 6) : state === 'done' ? 'trayDone' : state === 'wait' ? 'trayWait' : 'trayIdle';
+  if (!trayImgs[n]) { trayImgs[n] = nativeImage.createFromPath(path.join(__dirname, 'ui', 'tray', n + 'Template.png')); if (process.platform === 'darwin') trayImgs[n].setTemplateImage(true); }
+  return trayImgs[n];
 }
+let iconT = 0, iconF = 0, iconState = '';
+function updateTrayIcon() {
+  if (!tray) return;
+  const act = sessions ? sessions.active() : [];
+  const state = act.some(s => s.state === 'waiting') ? 'wait' : act.length ? 'working' : attention ? 'done' : 'idle';
+  const since = act.length ? Math.min(...act.map(s => s.since)) : 0;
+  const title = () => process.platform === 'darwin' ? (state === 'working' ? ' ' + clockText(Date.now() - since) : '') : null;
+  if (state !== iconState) {
+    iconState = state; clearInterval(iconT); iconF = 0;
+    tray.setImage(icon(state));
+    if (state === 'working') iconT = setInterval(() => { iconF++; tray.setImage(icon('working', iconF)); if (iconF % 2 === 0) { const tt = title(); if (tt != null) tray.setTitle(tt, { fontType: 'monospacedDigit' }); } }, 500);
+  }
+  const tt = title(); if (tt != null) tray.setTitle(tt, { fontType: 'monospacedDigit' });
+}
+const clockText = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+// ---------------------------------------------------------------- menu-bar panel
+const prettyKey = a => process.platform !== 'darwin' ? String(a || '').replace(/CommandOrControl/g, 'Ctrl') : String(a || '').split('+').map(k => ({ Alt: '⌥', Option: '⌥', CommandOrControl: '⌘', Command: '⌘', Control: '⌃', Ctrl: '⌃', Shift: '⇧' }[k] || k)).join('');
+function panelState() {
+  const act = sessions ? sessions.active() : [];
+  const busy = act.length > 0;
+  return {
+    t: t.all(), lang: t.lang, version: app.getVersion(), hotkey: prettyKey(S.hotkey), usageEnabled: !!S.usageEnabled, usage: S.usageEnabled ? usageCache : null,
+    stats: stats ? stats.summary() : null,
+    status: { busy, tools: [...new Set(act.map(s => toolName(s.tool)))].join(', '), since: busy ? Math.min(...act.map(s => s.since)) : 0,
+      done: !busy && lastDone && Date.now() - lastDone.at < 3600e3 ? t('banner.done', { tool: toolName(lastDone.tool) }).replace(/^✅\s*/, '') : '',
+      lastMs: !busy && lastDone && Date.now() - lastDone.at < 3600e3 ? lastDone.ms : 0,
+      paused: paused(), pausedUntil: paused() ? new Date(S.pausedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '' },
+  };
+}
+function pushPanel() { if (panelWin && !panelWin.isDestroyed() && panelWin.isVisible()) panelWin.webContents.send('ntt:panel-state', panelState()); }
+function refreshUsage(force) {
+  if (!S.usageEnabled || usageBusy || (!force && Date.now() - usageAt < 60000)) return;
+  usageBusy = true;
+  if (!usageWorker) { usageWorker = new Worker(path.join(__dirname, 'core', 'usage-worker.js')); usageWorker.unref(); usageWorker.on('error', () => { usageWorker = null; usageBusy = false; }); }
+  usageWorker.once('message', m => { usageBusy = false; usageAt = Date.now(); if (m.ok) usageCache = m.ok; pushPanel(); });
+  usageWorker.postMessage({ id: 1, home: require('os').homedir(), env: { CLAUDE_CONFIG_DIR: env.CLAUDE_CONFIG_DIR || '', CODEX_HOME: env.CODEX_HOME || '' } });
+}
+function placePanel() {
+  const tb = tray.getBounds(), [w, h] = panelWin.getSize(), wa = screen.getDisplayNearestPoint({ x: tb.x, y: tb.y }).workArea;
+  let x = Math.round(tb.x + tb.width / 2 - w / 2), y = process.platform === 'darwin' ? tb.y + tb.height + 2 : tb.y - h - 4;
+  x = Math.max(wa.x + 6, Math.min(x, wa.x + wa.width - w - 6)); y = Math.max(wa.y, Math.min(y, wa.y + wa.height - h));
+  panelWin.setPosition(x, y);
+}
+let panelHiddenAt = 0;
+function togglePanel() {
+  if (Date.now() - panelHiddenAt < 300) return; // the click that blurred it: keep it closed
+  if (panelWin && !panelWin.isDestroyed() && panelWin.isVisible()) { panelWin.hide(); return; }
+  if (!panelWin || panelWin.isDestroyed()) {
+    panelWin = new BrowserWindow({ width: 372, height: 560, show: false, frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false,
+      fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, hasShadow: false,
+      webPreferences: { preload: path.join(__dirname, 'ui', 'panel-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+    panelWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    panelWin.loadFile(path.join(__dirname, 'ui', 'panel.html'));
+    panelWin.on('blur', () => { if (panelWin && !panelWin.webContents.isDevToolsOpened()) { panelWin.hide(); panelHiddenAt = Date.now(); } });
+    panelWin.once('ready-to-show', () => { placePanel(); panelWin.show(); pushPanel(); });
+  } else { placePanel(); panelWin.show(); pushPanel(); }
+  clearAttention(); refreshUsage(false);
+}
+ipcMain.on('ntt:panel', (e, name, arg) => {
+  if (!panelWin || e.sender !== panelWin.webContents) return;
+  if (name === 'hello') pushPanel();
+  else if (name === 'size') { const h = Math.max(200, Math.min(900, Math.round(+arg || 0))); const [w] = panelWin.getSize(); if (h) { panelWin.setSize(w, h); placePanel(); } }
+  else if (name === 'play') { panelWin.hide(); toggleGame(); }
+  else if (name === 'pause') { S.pausedUntil = Date.now() + 3600e3; saveSettings(); refreshTray(); }
+  else if (name === 'resume') { S.pausedUntil = 0; saveSettings(); refreshTray(); }
+  else if (name === 'settings') { panelWin.hide(); openSettings(); }
+  else if (name === 'quit') app.quit();
+  else if (name === 'usage') { S.usageEnabled = !!arg; saveSettings(); usageCache = null; pushPanel(); refreshUsage(true); }
+});
+
 function ago(ts) {
   if (!ts) return null; const m = Math.round((Date.now() - ts) / 60000);
   return m < 1 ? t('ago.now') : m < 60 ? t('ago.min', { n: m }) : m < 1440 ? t('ago.h', { n: Math.round(m / 60) }) : t('ago.d', { n: Math.round(m / 1440) });
@@ -162,6 +236,7 @@ function integrations() {
   const last = sessions ? sessions.lastByTool : {};
   return A.list(actx()).map(x => Object.assign(x, { lastAgo: last[x.id] ? ago(last[x.id].at) : null }));
 }
+let trayMenu = null;
 function refreshTray() {
   if (!tray) return;
   const ints = integrations();
@@ -182,7 +257,8 @@ function refreshTray() {
     { type: 'separator' },
     { label: t('tray.quit'), role: 'quit' },
   ]);
-  tray.setContextMenu(menu);
+  trayMenu = menu;
+  updateTrayIcon(); pushPanel();
   tray.setToolTip(`${t('app.name')} — ${t('app.tagline')}\n${statusText()}`);
 }
 async function toggleIntegration(x) {
@@ -266,11 +342,14 @@ app.whenReady().then(async () => {
     getState: () => ({ sessions: sessions.active(), paused: paused(), window: gameWin && !gameWin.isDestroyed() ? { url: gameWin.__url, visible: gameWin.isVisible(), bounds: gameWin.getBounds() } : null, lastByTool: sessions.lastByTool }),
   }, log: line => { try { fs.appendFileSync(LOG, line + '\n'); } catch (e) { } } });
   report('listening', { port: listener.port });
-  tray = new Tray(icon(false));
-  tray.on('click', () => { clearAttention(); if (process.platform !== 'darwin') toggleGame(); });
+  stats = Stats(HOME);
+  tray = new Tray(icon('idle'));
+  tray.on('click', () => togglePanel());
+  tray.on('right-click', () => { if (trayMenu) tray.popUpContextMenu(trayMenu); });
+  setInterval(pushPanel, 15000).unref();
   applySettings();
   if (FIRST_RUN && app.isPackaged && !TEST) { setLogin(true); saveSettings(); } // a tray helper is only useful if it is running
   argvEvent(process.argv);
   if (env.NTT_OPEN_SETTINGS) openSettings();
 });
-app.on('will-quit', () => { globalShortcut.unregisterAll(); watcher.stop(); if (sessions) sessions.dispose(); });
+app.on('will-quit', () => { if (stats) stats.flush(); globalShortcut.unregisterAll(); watcher.stop(); if (sessions) sessions.dispose(); });

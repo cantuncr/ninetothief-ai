@@ -11,6 +11,7 @@ const DEFAULTS = {
   osNotifications: true,
   lang: 'auto',
   experimentalWatcher: false,
+  usageEnabled: false,      // opt-in: read token counts from the AI tools' local logs (numbers only) for the panel
   pausedUntil: 0,
   window: null,             // {x,y,width,height}
 };
@@ -34,7 +35,7 @@ function validate(patch) {
   if ('debounceSec' in patch) out.debounceSec = Math.max(0, Math.min(600, Number(patch.debounceSec) || 0));
   if ('autoHideSec' in patch) out.autoHideSec = Math.max(0, Math.min(600, Number(patch.autoHideSec) || 0));
   if ('idleMin' in patch) out.idleMin = Math.max(1, Math.min(600, Number(patch.idleMin) || 30));
-  for (const k of ['osNotifications', 'experimentalWatcher']) if (k in patch) out[k] = !!patch[k];
+  for (const k of ['osNotifications', 'experimentalWatcher', 'usageEnabled']) if (k in patch) out[k] = !!patch[k];
   if ('hotkey' in patch) out.hotkey = String(patch.hotkey).slice(0, 64);
   if ('lang' in patch) out.lang = String(patch.lang).replace(/[^a-zA-Z-]/g, '').slice(0, 10) || 'auto';
   return out;

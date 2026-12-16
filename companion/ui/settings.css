@@ -3,7 +3,7 @@
 @font-face { font-family: Nunito; src: url(fonts/nunito-latin-wght-normal.woff2) format('woff2'); font-weight: 200 1000; }
 @font-face { font-family: Nunito; src: url(fonts/nunito-latin-ext-wght-normal.woff2) format('woff2'); font-weight: 200 1000; unicode-range: U+0100-024F, U+1E00-1EFF; }
 :root { --ink: #2b2018; --ink2: #5b4632; --mut: #7a6550; --cream: #fbf3df; --paper: #fffaf0; --line: #ecdcb8; --yellow: #ffd23e; --red: #c8281a; --green: #1d7a3e; --hard: 2px 3px 0 var(--ink); }
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--cream); color: var(--ink); font: 600 14px/1.4 Nunito, -apple-system, system-ui, sans-serif; background-image: radial-gradient(rgba(43,32,24,.07) 1px, transparent 1.2px); background-size: 18px 18px; }
 header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 14px; padding: 18px 24px 14px; background: var(--ink); color: var(--cream); }
 header .icon { width: 52px; height: 52px; }
@@ -35,9 +35,9 @@ input:focus, select:focus { box-shadow: 0 0 0 3px rgba(255,210,62,.8); }
 .key { width: 150px; font-size: 18px !important; cursor: pointer; caret-color: transparent; text-align: center; font-family: ui-monospace, 'SF Mono', Menlo, monospace !important; }
 select { min-width: 170px; }
 /* switches */
-.sw { cursor: pointer; }
+.sw { cursor: pointer; display: inline-flex; flex: none; }
 .sw input { position: absolute; opacity: 0; pointer-events: none; }
-.sw i { flex: none; width: 48px; height: 28px; border-radius: 99px; border: 2px solid var(--ink); background: #e9dcc0; position: relative; transition: .15s; }
+.sw i { display: block; flex: none; width: 48px; height: 28px; border-radius: 99px; border: 2px solid var(--ink); background: #e9dcc0; position: relative; transition: .15s; }
 .sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); transition: .15s; }
 .sw input:checked + i { background: var(--green); }
 .sw input:checked + i::after { left: 22px; }

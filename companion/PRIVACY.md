@@ -39,3 +39,11 @@ The game window loads the game from the game server you configure (default: the 
 (name, wallet, settings) stays in that page's browser storage; online play is described in the game's own privacy notes.
 
 Contact: CTSS LLC.
+
+## Menu-bar panel: play stats and AI usage (optional)
+
+- **Play stats** (minutes in the game window, how long your AI worked, streak) are kept in `~/.ntt/stats.json` on your computer. They are never sent anywhere.
+- **AI usage** is **off by default**. If you turn it on in the panel, the app reads the AI tools' own local log files
+  (Claude Code: `~/.claude*/projects/*.jsonl`; Codex: `~/.codex/sessions/`) and keeps only numbers: token counts, times,
+  the model name, the folder name of the project and Codex's rate-limit percentages. Message text is never parsed or stored.
+  Nothing is sent. Turn it off and the panel stops reading.

@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+<title>Nine to Thief</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<div class="pop">
+  <header>
+    <img src="logo.png" alt="" class="icon">
+    <div class="ttl"><h1>Nine to Thief</h1>
+      <div id="state" class="state"><span class="dots"><i></i><i></i><i></i></span><span id="stateText"></span><b id="timer"></b></div></div>
+    <button id="gear" class="ic" aria-label="">⚙</button>
+  </header>
+
+  <div class="cta">
+    <button id="play" class="play"><span class="tri"></span><span data-t="p.play"></span><kbd id="key"></kbd></button>
+    <button id="pause" class="ghost"></button>
+  </div>
+
+  <section class="tiles">
+    <div class="tile y"><b id="sToday">0</b><span data-t="p.today"></span></div>
+    <div class="tile"><b id="sStreak">0</b><span data-t="p.streak"></span></div>
+    <div class="tile r"><b id="sAi">0</b><span data-t="p.aiwait"></span></div>
+  </section>
+
+  <section class="card week">
+    <div class="hd"><h2 data-t="p.week"></h2><span class="lg"><i class="lp"></i><span data-t="p.legend.play"></span><i class="la"></i><span data-t="p.legend.ai"></span></span></div>
+    <div id="bars" class="bars"></div>
+  </section>
+
+  <section class="card" id="usage">
+    <div class="hd"><h2 data-t="p.usage"></h2><label class="sw"><input id="usageOn" type="checkbox"><i></i></label></div>
+    <div id="uOff"><b data-t="p.usage.off"></b><p data-t="p.usage.offText"></p></div>
+    <div id="uOn" hidden></div>
+  </section>
+
+  <footer><button id="settings" class="link" data-t="p.settings"></button><span id="ver"></span><button id="quit" class="link" data-t="p.quit"></button></footer>
+</div>
+<script src="panel.js"></script>
+</body>
+</html>
