@@ -1,8 +1,20 @@
-# Nine to Thief — play while your AI works
+<p align="center">
+  <a href="https://ninetothief.onrender.com/landing/"><img src="assets/cast.png" alt="The Nine to Thief office crew: tall heads, googly eyes, noodle arms" width="820"></a>
+</p>
 
-Your AI is thinking. Steal the fridge.
+<h1 align="center">Nine to Thief — play while your AI works</h1>
 
-**Nine to Thief** is a free 3D party game: bean office workers, hidden thieves acting normal, a hidden hunter. This repo holds the open-source pieces that pop up a 90-second **Quick Shift** match while your AI tool works, and tell you when the answer is ready.
+<p align="center"><b>Your AI is thinking. Steal the fridge.</b><br>
+<a href="https://ninetothief.onrender.com/?quick=1&src=github">▶ Play in your browser</a> · <a href="https://ninetothief.onrender.com/landing/">Website</a> · <code>npx ninetothief setup</code></p>
+
+<p align="center"><img src="assets/heist.gif" alt="A real round: a thief in a bunny costume walks off with the office fridge while the AI works" width="640"></p>
+
+**Nine to Thief** is a free 3D party game: office workers with googly eyes, hidden thieves acting normal, a hidden hunter. This repo holds the open-source pieces that pop up a 90-second **Quick Shift** match while your AI tool works, and tell you the moment the answer is ready.
+
+<p align="center">
+  <img src="assets/meeting.webp" alt="Emergency meeting: witnesses describe the thief, badly" width="400">
+  <img src="assets/costumes.webp" alt="31 costumes: shark, avocado, robot, ghost and more" width="400">
+</p>
 
 ## Install (pick one)
 

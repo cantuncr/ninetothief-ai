@@ -20,6 +20,8 @@ function status(ctx, t, st) {
   const rec = st.tools[t.id];
   let integrated = false;
   if (rec) integrated = rec.files.some(f => { const x = L.read(f.file); return x != null && (x.includes(L.MARK)); });
+  // a new target appeared since (e.g. another Claude profile dir): not fully connected, so setup offers it again
+  if (integrated) try { if (t.targets(ctx).some(g => !rec.files.some(f => f.file === g.file))) integrated = false; } catch (e) { }
   return { id: t.id, name: t.name, beta: t.beta || null, events: t.events, docs: t.docs, detected, where, integrated, notes: t.notes || null, manual: !!t.manual };
 }
 function list(ctx) { const st = L.loadState(ctx); return TOOLS.map(t => status(ctx, t, st)); }

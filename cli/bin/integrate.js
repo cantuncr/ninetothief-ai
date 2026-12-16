@@ -12,6 +12,7 @@ function adapters() {
 }
 const COMPANION_URL = 'https://ninetothief.onrender.com/landing/#p-desk'; // landing section with the companion download
 const out = s => process.stderr.write(s + '\n');
+const { C, width, pad, wrap, box, cols, tilde } = require('./ui');
 const HOTKEY = process.platform === 'darwin' ? '⌥⌘9' : 'Ctrl+Alt+9';
 
 let rl = null;
@@ -28,13 +29,16 @@ function ctx() { const A = adapters(); return { A, c: A.context({}) }; }
 // diff + y/N per tool (o.yes skips the question, for scripts)
 function confirmer(o, verb) {
   return async p => {
-    for (const ch of p.changes) out(`\n${ch.file}\n${ch.diff}`);
-    if (p.notes) out('\nnote: ' + p.notes);
+    for (const ch of p.changes) out(`\n${C.bold(tilde(ch.file))}\n${colorDiff(ch.diff)}`);
+    if (p.notes) out('\n' + C.gold('note: ') + p.notes);
     if (o.yes) return true;
     if (!process.stdin.isTTY) { out('not a terminal: run again with --yes to apply'); return false; }
-    return yes(await ask(`\n${verb} ${p.name}? [y/N] `, 'n'));
+    return yes(await ask(`\n${verb} ${C.bold(p.name)}? [y/N] `, 'n'));
   };
 }
+const colorDiff = d => String(d).split('\n').map(l => l.startsWith('+') ? C.green(l) : l.startsWith('-') ? C.red(l) : C.dim(l)).join('\n');
+// silent consent (already given in the wizard): remember what would change, for the summary line
+function recorder(rec) { return async p => { rec.files = p.changes.map(c => c.file); rec.hooks = p.changes.reduce((n, c) => n + (String(c.diff).match(/^\+.*ntt-notify'? \w+ (start|stop|wait)/gm) || []).length, 0); return true; }; }
 function runtimeArgv() { // how ntt-notify should start this CLI when the companion is not running
   const me = path.resolve(__dirname, 'ninetothief.js');
   if (/[\\/]_npx[\\/]/.test(me)) { const npx = path.join(path.dirname(process.execPath), process.platform === 'win32' ? 'npx.cmd' : 'npx'); return [fs.existsSync(npx) ? npx : 'npx', '-y', 'ninetothief']; }
@@ -84,33 +88,60 @@ async function unintegrate(o, ids) {
   done(); return code;
 }
 function list() {
-  const { A, c } = ctx();
-  for (const x of A.list(c)) out(`${x.integrated ? '●' : '○'} ${x.id.padEnd(12)} ${x.name}${x.beta ? '  [beta]' : ''}  ${x.detected ? 'installed' : 'not found'}${x.integrated ? ', connected' : ''}`);
+  const { A, c } = ctx(), all = A.list(c), w = Math.max(...all.map(x => width(x.name)));
+  out('');
+  for (const x of all) out(`  ${x.integrated ? C.green('●') : x.detected ? C.gold('○') : C.dim('○')}  ${pad(x.name, w)}  ${x.integrated ? C.green('connected') : x.detected ? 'installed' : C.dim('not found')}${x.beta ? C.dim('  beta') : ''}  ${C.dim(x.id)}`);
+  out(C.dim(`\n  connect: ninetothief integrate <id>   ·   remove: ninetothief uninstall <id>\n`));
   return 0;
 }
 
 // ---------------------------------------------------------------- the wizard
 async function setup(o, legacy) {
-  const { A, c } = ctx();
-  out('\n🕵️  Nine to Thief — play while your AI works\n');
+  const { A, c } = ctx(), W = cols() - 6;
+  out('');
+  out(box([C.red(C.bold('NINE TO THIEF')) + C.dim('  ·  ') + C.cream('play while your AI works'), C.dim('A 90-second party game pops up while your agent is busy,'), C.dim('and tells you the moment it is done.')], { min: Math.min(W, 62) }));
   const all = A.list(c), found = all.filter(x => x.detected && !x.integrated), already = all.filter(x => x.integrated);
-  if (already.length) out('Already connected: ' + already.map(x => x.name + ' ✓').join(', '));
-  if (!found.length) out(already.length ? 'No other AI tools found.' : 'No supported AI tools found on this machine. (Run `ninetothief integrations` to see the list.)');
-  let chosen = [];
+  const nameW = Math.max(12, ...found.concat(already).map(x => width(x.name)));
+  out('\n  ' + C.bold('AI tools on this computer') + '\n');
+  found.forEach((x, i) => out(`   ${C.gold(String(i + 1).padStart(2))}  ${pad(x.name, nameW)}${x.beta ? '  ' + C.dim('beta') : ''}`));
+  for (const x of already) out(`   ${C.green(' ✓')}  ${pad(x.name, nameW)}  ${C.green('already connected')}`);
+  if (!found.length && !already.length) out('   ' + C.dim('No supported AI tools found. Run `ninetothief integrations` to see the list.'));
+  else if (!found.length) out('\n   ' + C.dim('Nothing new to connect.'));
+  let chosen = [], review = false;
   if (found.length) {
-    out('Found: ' + found.map((x, i) => `${i + 1}) ${x.name} ✓${x.beta ? ' (beta)' : ''}`).join(', '));
-    const a = o.yes ? 'y' : await ask(`Connect ${found.length > 1 ? 'all of them' : 'it'}? [Y/n, or numbers like "1 3"] `, 'y');
-    if (/^\s*[\d ,]+\s*$/.test(a)) chosen = a.split(/[ ,]+/).map(n => found[+n - 1]).filter(Boolean);
+    out('');
+    for (const l of wrap('We add a few tiny hooks to each tool\'s settings file. They only send "start / stop / wait" and the tool name, never your prompts or code. Every file is backed up first (*.ntt.bak).', W)) out('  ' + C.dim(l));
+    const n = found.length;
+    out(`\n  ${C.bold(n > 1 ? `Connect all ${n}?` : `Connect ${found[0].name}?`)}  ${C.dim('Enter = yes · ' + (n > 1 ? '1 3 = pick · ' : '') + 'r = review changes · n = no')}`);
+    const a = o.yes ? 'y' : await ask(`  ${C.gold('›')} `, 'y');
+    if (/^\s*[\d ,]+\s*$/.test(a)) chosen = a.split(/[ ,]+/).map(k => found[+k - 1]).filter(Boolean);
+    else if (/^r(eview)?$/i.test(a)) { chosen = found; review = true; }
     else if (!/^n(o)?$/i.test(a)) chosen = found;
-    if (!process.stdin.isTTY && !o.yes) { chosen = []; out('(not a terminal: run `npx ninetothief setup --yes` to connect everything found)'); }
+    if (!process.stdin.isTTY && !o.yes) { chosen = []; out('  (not a terminal: run `npx ninetothief setup --yes` to connect everything found)'); }
   }
-  for (const x of chosen) {
-    out(`\n── ${x.name}${x.beta ? `  [beta: ${x.beta}]` : ''}`);
-    try {
-      const r = await A.install(c, x.id, { confirm: confirmer(o, 'Connect') });
-      out(r.cancelled ? '  skipped' : r.changed ? '  ✓ connected' : '  already connected');
-      if (r.changed && r.notes) out('  → ' + r.notes);
-    } catch (e) { out('  ✗ ' + e.message); }
+  const res = [];
+  if (review) {
+    for (const x of chosen) {
+      out(`\n  ${C.gold('──')} ${C.bold(x.name)}${x.beta ? C.dim('  [beta: ' + x.beta + ']') : ''}`);
+      const rec = {};
+      try { const r = await A.install(c, x.id, { confirm: async p => { const ok = await confirmer(o, 'Connect')(p); if (ok) await recorder(rec)(p); return ok; } }); res.push({ x, r, rec }); }
+      catch (e) { res.push({ x, err: e }); }
+    }
+  } else {
+    for (const x of chosen) { const rec = {}; try { res.push({ x, r: await A.install(c, x.id, { confirm: recorder(rec) }), rec }); } catch (e) { res.push({ x, err: e }); } }
+  }
+  if (res.length) {
+    out('\n  ' + C.bold('Connecting') + '\n');
+    for (const { x, r, rec, err } of res) {
+      if (err) { out(`   ${C.red('✗')}  ${pad(x.name, nameW)}  ${C.red(err.message)}`); continue; }
+      if (r.cancelled) { out(`   ${C.dim('–')}  ${pad(x.name, nameW)}  ${C.dim('skipped')}`); continue; }
+      const what = !r.changed ? C.dim('already connected') : C.dim(`${rec.hooks ? rec.hooks + ' hook' + (rec.hooks === 1 ? '' : 's') + '  ' : ''}${(rec.files || []).map(tilde).join(', ')}`);
+      const warn = r.changed && r.notes;
+      out(`   ${warn ? C.gold('!') : C.green('✓')}  ${pad(x.name, nameW)}  ${what}`);
+      if (warn) wrap('One more step: ' + r.notes, W - 8).forEach((l, i) => out('      ' + (i ? '  ' : C.gold('↳ ')) + l));
+      if (r.changed && x.beta && !review) wrap('beta: ' + x.beta, W - 8).forEach((l, i) => out('      ' + C.dim((i ? '  ' : '↳ ') + l)));
+    }
+    if (!review && res.some(e => e.r && e.r.changed)) out(C.dim('\n   Want to see exactly what changed? Each file has a backup next to it (*.ntt.bak).'));
   }
   writeFallback(c);
   done();
@@ -118,23 +149,28 @@ async function setup(o, legacy) {
 
   // companion: optional
   const running = await companionRunning(c);
-  if (running) out('\nCompanion app: running ✓');
+  if (running) out('\n  ' + C.green('✓') + ' Companion app is running');
   else {
-    out(`\nOptional: the Nine to Thief Companion app (tray icon, always-on-top game window, ${HOTKEY} hotkey, works with
-desktop chat apps via the hotkey). Without it, the game opens in a small browser app window instead.`);
-    const a = o.yes ? 'n' : await ask('Open the companion download page? [y/N] ', 'n');
+    out('\n  ' + C.bold('Optional: the Companion app'));
+    out('  ' + C.dim(`Tray icon · always-on-top game window · ${HOTKEY} hotkey · works with desktop chat apps.`));
+    out('  ' + C.dim('Without it, the game opens in a small browser window.'));
+    out(`  Open the download page? ${C.dim('[y/N]')}`);
+    const a = o.yes ? 'n' : await ask(`  ${C.gold('›')} `, 'n');
     if (yes(a)) openUrl(COMPANION_URL);
   }
   done();
-  out(`
-How it works now
-  • When your AI works for more than a few seconds, a small game window opens (Quick Shift: 90-second rounds).
-  • When it finishes you see "✅ <tool> finished"; if it needs your approval you see "needs your input".
-  • ${running ? `${HOTKEY} shows/hides the game any time (also for Claude, ChatGPT and Perplexity desktop apps).` : `With the companion app, ${HOTKEY} shows/hides the game any time.`}
-  • Any long command: ninetothief -- <cmd>      (e.g. ninetothief -- npm test)
-  • Undo everything:  ninetothief uninstall --all
-  • Privacy: hooks send only "start/stop/wait" + the tool name. Prompts and answers are never read.
-`);
+  const ok = res.filter(e => e.r && e.r.changed).length + already.length;
+  out('\n' + box([
+    C.bold('How it works'),
+    `${C.gold('•')} Your AI works more than a few seconds  ${C.dim('→')}  a game window opens`,
+    `${C.gold('•')} It finishes  ${C.dim('→')}  you see ${C.green('"<tool> finished"')}`,
+    `${C.gold('•')} It needs your approval  ${C.dim('→')}  ${C.gold('"needs your input"')}`,
+    `${C.gold('•')} ${running ? `${HOTKEY} shows / hides the game any time` : `With the companion app, ${HOTKEY} shows / hides the game`}`,
+    '',
+    `${C.dim('Any long command')}   ninetothief -- npm test`,
+    `${C.dim('Undo everything')}    ninetothief uninstall --all`,
+    `${C.dim('Privacy')}            only start / stop / wait + tool name`,
+  ], { title: ok ? C.green('✓') + ' You\'re all set' : 'Nine to Thief', color: ok ? C.green : C.gold, min: Math.min(W, 62) }) + '\n');
   return 0;
 }
 

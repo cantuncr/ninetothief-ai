@@ -1,6 +1,6 @@
 {
   "name": "ninetothief",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Play a quick round of Nine to Thief (a 3D party game) while your build, tests or AI agent are working. Works with Claude Code hooks and any CLI.",
   "bin": {
     "ninetothief": "bin/ninetothief.js",

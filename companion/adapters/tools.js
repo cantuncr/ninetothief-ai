@@ -10,6 +10,13 @@ const L = require('./lib');
 const dirOr = (...ps) => ps.find(L.exists) || null;
 const json = L.jsonTarget;
 const hooksKey = (merge, remove, events) => [o => { o.hooks = merge(o.hooks, events); return o; }, o => { if (o.hooks) { o.hooks = remove(o.hooks); if (!Object.keys(o.hooks).length) delete o.hooks; } return o; }];
+// Claude Code reads CLAUDE_CONFIG_DIR (default ~/.claude). People who run several profiles (work/personal, or apps
+// like Paradev that start Claude with their own config dir) have ~/.claude-<name>/settings.json too: hook them all.
+function claudeDirs(ctx) {
+  const ds = [ctx.env.CLAUDE_CONFIG_DIR, path.join(ctx.home, '.claude')].filter(Boolean);
+  try { for (const n of require('fs').readdirSync(ctx.home)) if (/^\.claude-[\w.-]+$/.test(n) && L.exists(path.join(ctx.home, n, 'settings.json'))) ds.push(path.join(ctx.home, n)); } catch (e) { }
+  return [...new Set(ds.map(d => path.resolve(d)))].filter((d, i) => i === 0 || L.exists(d));
+}
 const cmdHook = (c, extra) => Object.assign({ type: 'command', command: c }, extra || {});
 
 module.exports = [
@@ -18,14 +25,14 @@ module.exports = [
     docs: 'https://code.claude.com/docs/en/hooks',
     events: { start: 'UserPromptSubmit', stop: 'Stop, StopFailure', wait: 'Notification (permission_prompt, elicitation_dialog)' },
     notes: 'Also covers the Claude Code VS Code/JetBrains extensions (they read the same settings). A Claude Code plugin is in companion/claude-plugin for people who prefer /plugin.',
-    detect: ctx => dirOr(ctx.env.CLAUDE_CONFIG_DIR || path.join(ctx.home, '.claude')) || ctx.which('claude'),
+    detect: ctx => dirOr(...claudeDirs(ctx)) || ctx.which('claude'),
     targets(ctx) {
       const c = ev => [{ hooks: [cmdHook(ctx.cmd('claude', ev), { async: true })] }];
       const ev = {
         UserPromptSubmit: c('start'), Stop: c('stop'), StopFailure: c('stop'),
         Notification: [{ matcher: 'permission_prompt|elicitation_dialog', hooks: [cmdHook(ctx.cmd('claude', 'wait'), { async: true })] }],
       };
-      return [json(path.join(ctx.env.CLAUDE_CONFIG_DIR || path.join(ctx.home, '.claude'), 'settings.json'), ...hooksKey(L.claudeMerge, L.claudeRemove, ev))];
+      return claudeDirs(ctx).map(d => json(path.join(d, 'settings.json'), ...hooksKey(L.claudeMerge, L.claudeRemove, ev)));
     },
   },
   {

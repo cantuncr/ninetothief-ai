@@ -16,9 +16,11 @@ test('setup --yes connects every tool found, works without the companion, uninst
   const before = read(path.join(h, '.claude', 'settings.json'));
   const r = spawnSync(process.execPath, [CLI, 'setup', '--yes'], { env: env(h), encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stderr);
-  assert.match(r.stderr, /Found: 1\) Claude Code ✓, 2\) Cursor ✓ \(beta\), 3\) OpenAI Codex/);
-  assert.match(r.stderr, /Codex skips new hooks until you trust them: run \/hooks/);
-  assert.match(r.stderr, /Undo everything: {2}ninetothief uninstall --all/);
+  assert.match(r.stderr, / 1  Claude Code/); assert.match(r.stderr, / 2  Cursor +beta/); assert.match(r.stderr, / 3  OpenAI Codex/);
+  assert.match(r.stderr, /✓  Claude Code +\d hooks  ~\/\.claude\/settings\.json/);
+  assert.match(r.stderr, /One more step: Codex skips new hooks until you trust them: run/);
+  assert.match(r.stderr, /Undo everything +ninetothief uninstall --all/);
+  assert.ok(!/\+ .*ntt-notify/.test(r.stderr), 'no raw diffs unless the user asks to review');
   for (const f of ['.claude/settings.json', '.cursor/hooks.json', '.codex/hooks.json']) assert.ok(read(path.join(h, f)).includes('ntt-notify'), f);
   assert.ok(read(path.join(h, '.claude', 'settings.json')).includes('say done'));
   const fb = JSON.parse(read(path.join(h, '.ntt', 'fallback.json')));
@@ -45,17 +47,16 @@ test('setup removes the older `hook install` entries (they would fire twice)', (
   assert.ok(!s.includes('hook prompt') && s.includes('ntt-notify') && s.includes('say done'));
 });
 
-test('interactive: pick tools by number, confirm each diff, decline the companion', () => {
-  const h = fakeHome('cli-tty'); seed(h);
-  // a real pseudo-terminal (python pty), answers: "1 3", "y" (Claude diff), "y" (Codex diff), "n" (companion page)
+// drive the wizard in a real pseudo-terminal (python pty): answers[i] is typed once prompts[i] has appeared
+function ptySetup(h, prompts, answers) {
   const py = `
-import os, pty, sys, time
+import os, pty, sys, time, json
+prompts = [p.encode() for p in json.loads(sys.argv[3])]
+answers = [a.encode() + b'\\n' for a in json.loads(sys.argv[4])]
 pid, fd = pty.fork()
 if pid == 0:
     os.execve(sys.argv[1], [sys.argv[1], sys.argv[2], 'setup'], dict(os.environ))
 out = b''
-answers = [b'1 3\\n', b'y\\n', b'y\\n', b'n\\n']
-prompts = [b'Connect all', b'Connect Claude Code', b'Connect OpenAI Codex', b'companion download page']
 i = 0
 t0 = time.time()
 while time.time() - t0 < 20:
@@ -63,14 +64,49 @@ while time.time() - t0 < 20:
     except OSError: break
     if not d: break
     out += d
-    while i < len(prompts) and prompts[i] in out:
-        os.write(fd, answers[i]); i += 1; prompts_seen = i
+    while i < len(prompts) and out.count(prompts[i]) > sum(1 for p in prompts[:i] if p == prompts[i]):
+        time.sleep(.05); os.write(fd, answers[i]); i += 1
 sys.stdout.write(out.decode('utf8', 'replace'))
 `;
-  const r = spawnSync('python3', ['-c', py, process.execPath, CLI], { env: env(h), encoding: 'utf8', timeout: 30000 });
-  assert.match(r.stdout, /\+ .*ntt-notify/, 'diff was shown');
-  assert.match(r.stdout, /How it works now/);
+  return spawnSync('python3', ['-c', py, process.execPath, CLI, JSON.stringify(prompts), JSON.stringify(answers)], { env: Object.assign(env(h), { NO_COLOR: '1' }), encoding: 'utf8', timeout: 30000 });
+}
+
+test('interactive: pick tools by number connects them without asking again, decline the companion', () => {
+  const h = fakeHome('cli-tty'); seed(h);
+  const r = ptySetup(h, ['Connect all', 'download page'], ['1 3', 'n']);
+  assert.ok(!/\+ .*ntt-notify/.test(r.stdout), 'no raw diff');
+  assert.ok(!/Connect Claude Code\?/.test(r.stdout), 'no second question per tool');
+  assert.match(r.stdout, /✓  Claude Code/);
+  assert.match(r.stdout, /You're all set/);
   assert.ok(read(path.join(h, '.claude', 'settings.json')).includes('ntt-notify'));
   assert.ok(read(path.join(h, '.codex', 'hooks.json')).includes('ntt-notify'));
   assert.ok(!fs.existsSync(path.join(h, '.cursor', 'hooks.json')), 'Cursor (2) was not picked');
+});
+
+test('interactive: "r" reviews every diff and asks per tool', () => {
+  const h = fakeHome('cli-review'); seed(h);
+  const r = ptySetup(h, ['Connect all', 'Connect Claude Code?', 'Connect Cursor?', 'Connect OpenAI Codex', 'download page'], ['r', 'y', 'n', 'y', 'n']);
+  assert.match(r.stdout, /\+ .*ntt-notify/, 'diff was shown');
+  assert.match(r.stdout, /–  Cursor +skipped/);
+  assert.ok(read(path.join(h, '.claude', 'settings.json')).includes('ntt-notify'));
+  assert.ok(read(path.join(h, '.codex', 'hooks.json')).includes('ntt-notify'));
+  assert.ok(!fs.existsSync(path.join(h, '.cursor', 'hooks.json')));
+});
+
+test('Claude Code: every profile dir (~/.claude-<name>) gets the hooks; a new one makes setup offer Claude again', () => {
+  const h = fakeHome('cli-profiles'); seed(h);
+  fs.mkdirSync(path.join(h, '.claude-work')); fs.writeFileSync(path.join(h, '.claude-work', 'settings.json'), '{}\n');
+  fs.mkdirSync(path.join(h, '.claude-empty')); // no settings.json: not a profile
+  let r = spawnSync(process.execPath, [CLI, 'setup', '--yes'], { env: env(h), encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.ok(read(path.join(h, '.claude', 'settings.json')).includes('ntt-notify'));
+  assert.ok(read(path.join(h, '.claude-work', 'settings.json')).includes('ntt-notify'));
+  assert.ok(!fs.existsSync(path.join(h, '.claude-empty', 'settings.json')));
+  fs.mkdirSync(path.join(h, '.claude-home')); fs.writeFileSync(path.join(h, '.claude-home', 'settings.json'), '{}\n');
+  r = spawnSync(process.execPath, [CLI, 'setup', '--yes'], { env: env(h), encoding: 'utf8' });
+  assert.match(r.stderr, / 1  Claude Code/);
+  assert.ok(read(path.join(h, '.claude-home', 'settings.json')).includes('ntt-notify'));
+  const u = spawnSync(process.execPath, [CLI, 'uninstall', '--all', '--yes'], { env: env(h), encoding: 'utf8' });
+  assert.strictEqual(u.status, 0, u.stderr);
+  for (const d of ['.claude-work', '.claude-home']) assert.strictEqual(read(path.join(h, d, 'settings.json')), '{}\n', d);
 });
