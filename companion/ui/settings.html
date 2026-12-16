@@ -2,37 +2,61 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
 <title>Nine to Thief</title>
 <link rel="stylesheet" href="settings.css">
 </head>
 <body>
+<header>
+  <img src="logo.png" alt="" class="icon">
+  <div><h1>Nine to Thief</h1><p data-t="set.sub"></p></div>
+  <span id="saved" class="saved" data-t="set.saved"></span>
+</header>
+<nav>
+  <button class="tab on" data-tab="play" data-t="set.tab.play"></button>
+  <button class="tab" data-tab="tools" data-t="set.tab.tools"></button>
+  <button class="tab" data-tab="more" data-t="set.tab.more"></button>
+</nav>
 <main>
-  <h1 data-t="set.title"></h1>
-  <section>
-    <h2 data-t="set.general"></h2>
-    <label><span data-t="set.gameUrl"></span><input id="gameUrl" type="url"></label>
-    <label><span data-t="set.debounce"></span><input id="debounceSec" type="number" min="0" max="600"></label>
-    <label><span data-t="set.idle"></span><input id="idleMin" type="number" min="1" max="600"></label>
-    <label><span data-t="set.hotkey"></span><input id="hotkey" type="text"><small data-t="set.hotkey.help"></small></label>
-    <label class="row"><input id="osNotifications" type="checkbox"><span data-t="set.notif"></span></label>
-    <label class="row"><input id="login" type="checkbox"><span data-t="set.login"></span></label>
-    <label class="row"><input id="experimentalWatcher" type="checkbox"><span data-t="set.watcher"></span></label>
-    <label><span data-t="set.lang"></span><select id="lang"></select></label>
-    <p><button id="save" data-t="set.save"></button> <span id="saved" hidden data-t="set.saved"></span></p>
+  <section data-pane="play">
+    <div class="card">
+      <div class="row"><div><b data-t="set.debounce.s"></b><small data-t="set.debounce.h"></small></div>
+        <div class="num"><button class="step" data-for="debounceSec" data-d="-5">−</button><input id="debounceSec" type="number" min="0" max="600"><button class="step" data-for="debounceSec" data-d="5">+</button><em data-t="unit.sec"></em></div></div>
+      <div class="row"><div><b data-t="set.autoHide.s"></b><small data-t="set.autoHide.h"></small></div>
+        <div class="num"><button class="step" data-for="autoHideSec" data-d="-5">−</button><input id="autoHideSec" type="number" min="0" max="600"><button class="step" data-for="autoHideSec" data-d="5">+</button><em data-t="unit.sec"></em></div></div>
+      <div class="row"><div><b data-t="set.hotkey.s"></b><small data-t="set.hotkey.help"></small></div>
+        <input id="hotkey" type="text" class="key" spellcheck="false" readonly></div>
+    </div>
+    <div class="card">
+      <label class="row sw"><b data-t="set.notif.s"></b><input id="osNotifications" type="checkbox"><i></i></label>
+      <label class="row sw"><b data-t="set.login.s"></b><input id="login" type="checkbox"><i></i></label>
+      <div class="row"><b data-t="set.lang.s"></b><select id="lang"></select></div>
+    </div>
   </section>
-  <section>
-    <h2 data-t="set.integrations"></h2>
+
+  <section data-pane="tools" hidden>
     <p class="help" data-t="set.int.help"></p>
-    <table id="tools"><tbody></tbody></table>
-    <pre id="diff" hidden></pre>
-    <p id="diffBtns" hidden><button id="apply" data-t="int.apply"></button> <button id="cancel" data-t="int.cancel"></button></p>
-    <p id="msg" role="status"></p>
+    <ul id="tools" class="tools"></ul>
+    <div id="review" class="card review" hidden>
+      <pre id="diff"></pre>
+      <p class="btns"><button id="apply" class="primary" data-t="int.apply"></button><button id="cancel" class="ghost" data-t="int.cancel"></button></p>
+    </div>
+    <p id="msg" class="msg" role="status"></p>
   </section>
-  <section>
-    <h2 data-t="set.privacy"></h2>
-    <p class="help" data-t="set.privacy.text"></p>
-    <p class="help" id="info"></p>
+
+  <section data-pane="more" hidden>
+    <div class="card">
+      <h2 data-t="set.privacy"></h2>
+      <p class="help" data-t="set.privacy.text"></p>
+      <p class="help mono" id="info"></p>
+    </div>
+    <details class="card">
+      <summary data-t="set.adv"></summary>
+      <div class="row"><b data-t="set.idle.s"></b>
+        <div class="num"><button class="step" data-for="idleMin" data-d="-5">−</button><input id="idleMin" type="number" min="1" max="600"><button class="step" data-for="idleMin" data-d="5">+</button><em data-t="unit.min"></em></div></div>
+      <label class="row sw"><div><b data-t="set.watcher.s"></b><small data-t="set.watcher.h"></small></div><input id="experimentalWatcher" type="checkbox"><i></i></label>
+      <div class="row col"><b data-t="set.gameUrl.s"></b><input id="gameUrl" type="url" spellcheck="false"></div>
+    </details>
   </section>
 </main>
 <script src="settings.js"></script>

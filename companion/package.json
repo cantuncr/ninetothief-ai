@@ -34,6 +34,11 @@
       "entitlements": "build/entitlements.mac.plist", "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": { "LSUIElement": true, "NSAppleEventsUsageDescription": "Only used by the experimental watcher to see whether a chat app shows a Stop button." }
     },
+    "dmg": {
+      "title": "Nine to Thief Companion", "background": "build/background.png", "iconSize": 92,
+      "window": { "width": 600, "height": 400 },
+      "contents": [{ "x": 150, "y": 205, "type": "file" }, { "x": 450, "y": 205, "type": "link", "path": "/Applications" }]
+    },
     "win": { "target": ["nsis"] },
     "nsis": { "oneClick": true, "perMachine": false },
     "linux": { "target": ["AppImage"], "category": "Game" }

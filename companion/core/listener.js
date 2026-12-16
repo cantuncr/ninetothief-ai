@@ -19,7 +19,7 @@ function writeInfo(file, info) {
 }
 
 // handlers: onEvent({tool,event,session}), onOpen({src}), getState() ; log(line)
-function startListener({ home, port = 39591, tries = 10, handlers, log = () => { } }) {
+function startListener({ home, app: appPath, port = 39591, tries = 10, handlers, log = () => { } }) {
   const { file, cfg } = ensureToken(home);
   const token = cfg.token;
   const tokBuf = Buffer.from('Bearer ' + token);
@@ -56,7 +56,7 @@ function startListener({ home, port = 39591, tries = 10, handlers, log = () => {
     let p = port, left = tries;
     server.on('error', e => { if (e.code === 'EADDRINUSE' && --left > 0) { p++; server.listen(p, '127.0.0.1'); } else reject(e); });
     server.on('listening', () => {
-      writeInfo(file, { port: p, token, pid: process.pid });
+      writeInfo(file, Object.assign({ port: p, token, pid: process.pid }, appPath ? { app: appPath } : {}));
       resolve({ server, port: p, token, file, close: () => new Promise(r => server.close(r)) });
     });
     server.listen(p, '127.0.0.1');

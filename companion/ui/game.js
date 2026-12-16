@@ -14,6 +14,14 @@
   banner.onclick = () => { showBanner('', ''); post({ type: 'mesai:dismiss' }); };
   $('min').onclick = () => api.send('minimize');
   $('close').onclick = () => api.send('close');
+  // AI status lives here, in the title bar: animated dots + a running timer while it works, the total when it is done
+  const dots = $('dots'), timer = $('timer'); let t0 = 0, tick = 0;
+  const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function working(on) {
+    clearInterval(tick); dots.hidden = !on; document.body.classList.toggle('busy', on);
+    if (on) { if (!t0) t0 = Date.now(); timer.hidden = false; const upd = () => { timer.textContent = fmt(Date.now() - t0); }; upd(); tick = setInterval(upd, 1000); }
+    else if (t0) { timer.textContent = '✓ ' + fmt(Date.now() - t0); t0 = 0; }
+  }
   api.on(msg => {
     if (msg.type === 'init') {
       const u = new URL(msg.url); target = u.origin === 'null' ? '*' : u.origin;
@@ -21,7 +29,11 @@
       if (frame.src !== u.href) { loaded = false; frame.src = u.href; }
     } else if (msg.type === 'status') status.textContent = msg.text;
     else if (msg.type === 'banner') { showBanner(msg.text, msg.cls); api.report('banner', { text: msg.text, cls: msg.cls }); }
-    else if (msg.type === 'game') post(msg.payload);
+    else if (msg.type === 'game') {
+      post(msg.payload);
+      if (msg.payload.type === 'mesai:generating') working(true);
+      else if (msg.payload.type === 'mesai:answer-ready') working(false);
+    }
   });
   api.send('ready');
 })();

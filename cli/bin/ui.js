@@ -33,4 +33,28 @@ function box(lines, o = {}) {
 }
 const home = os.homedir();
 const tilde = p => p && home && p.startsWith(home) ? '~' + p.slice(home.length) : p;
-module.exports = { C, width, pad, wrap, box, cols, tilde, color };
+// ---- pixel art with half blocks (▀ = top pixel in fg, bottom pixel in bg); 24-bit when the terminal says so, else 256
+const to256 = (r, g, b) => { const q = v => v < 48 ? 0 : v < 115 ? 1 : Math.min(5, Math.round((v - 35) / 40)); const gr = Math.round((r + g + b) / 3); if (Math.max(r, g, b) - Math.min(r, g, b) < 14 && gr > 4 && gr < 247) return 232 + Math.min(23, Math.round((gr - 8) / 10)); return 16 + 36 * q(r) + 6 * q(g) + q(b); };
+const fgc = ([r, g, b]) => truecolor ? `38;2;${r};${g};${b}` : `38;5;${to256(r, g, b)}`;
+const bgc = ([r, g, b]) => truecolor ? `48;2;${r};${g};${b}` : `48;5;${to256(r, g, b)}`;
+function pixels(img) {
+  const d = Buffer.from(img.d, 'base64'), at = (x, y) => { const i = (y * img.w + x) * 4; return d[i + 3] > 110 ? [d[i], d[i + 1], d[i + 2]] : null; };
+  const lines = [];
+  for (let y = 0; y < img.h; y += 2) {
+    let l = '';
+    for (let x = 0; x < img.w; x++) {
+      const t = at(x, y), b = y + 1 < img.h ? at(x, y + 1) : null;
+      l += t && b ? `\x1b[${fgc(t)};${bgc(b)}m▀\x1b[0m` : t ? `\x1b[${fgc(t)}m▀\x1b[0m` : b ? `\x1b[${fgc(b)}m▄\x1b[0m` : ' ';
+    }
+    lines.push(l);
+  }
+  return lines;
+}
+// put blocks of lines side by side, bottom-aligned, gap columns between
+function beside(blocks, gap = 2) {
+  const h = Math.max(...blocks.map(b => b.length)), ws = blocks.map(b => Math.max(...b.map(width)));
+  const out = [];
+  for (let i = 0; i < h; i++) out.push(blocks.map((b, k) => pad(b[i - (h - b.length)] || '', ws[k])).join(' '.repeat(gap)).replace(/\s+$/, ''));
+  return out;
+}
+module.exports = { C, width, pad, wrap, box, cols, tilde, color, pixels, beside };

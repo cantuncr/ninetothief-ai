@@ -21,6 +21,7 @@ const report = (type, data) => { if (testLog) fs.appendFileSync(testLog, JSON.st
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
+const FIRST_RUN = !fs.existsSync(path.join(config.home(env), 'settings.json'));
 let S = config.load(env), t = I18N.make('en'), tray = null, gameWin = null, settingsWin = null, listener = null, sessions = null;
 let attention = false, gameReady = false; const pending = [];
 const toolName = id => { if (id === 'manual') return t('tool.manual'); const x = A.TOOLS.find(x => x.id === id); return x ? x.name.replace(/ \(.*\)$/, '') : id; };
@@ -52,7 +53,7 @@ function openGame(src, { focus = false } = {}) {
   gameWin.once('ready-to-show', () => { if (!TEST) focus ? gameWin.show() : gameWin.showInactive(); }); // never steal focus from the editor unless asked
   let saveT = 0; const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (gameWin && !gameWin.isDestroyed()) { S.window = gameWin.getBounds(); saveSettings(); } }, 400); };
   gameWin.on('moved', remember); gameWin.on('resized', remember);
-  gameWin.on('focus', clearAttention);
+  gameWin.on('focus', () => { clearAttention(); clearTimeout(hideT); });
   gameWin.on('closed', () => { gameWin = null; gameReady = false; refreshTray(); report('window-closed'); });
   gameWin.__url = url;
   report('window-open', { url, bounds: b });
@@ -98,12 +99,22 @@ function setAttention(on) {
   if (tray) { tray.setImage(icon(on)); if (process.platform === 'darwin') tray.setTitle(on ? '✅' : ''); }
   if (on && gameWin && !gameWin.isDestroyed() && !gameWin.isFocused()) gameWin.flashFrame(true);
 }
+// after the AI is done: tuck the window away unless the player is in it (focused) or another session is still working
+let hideT = 0;
+function scheduleHide() {
+  clearTimeout(hideT); if (!(S.autoHideSec > 0)) return;
+  hideT = setTimeout(() => {
+    if (!gameWin || gameWin.isDestroyed() || !gameWin.isVisible()) return;
+    if (gameWin.isFocused() || (sessions && sessions.active().length)) return;
+    gameWin.hide(); report('window-autohide'); refreshTray();
+  }, S.autoHideSec * 1000);
+}
 function clearAttention() { if (attention) setAttention(false); if (gameWin && !gameWin.isDestroyed()) gameWin.flashFrame(false); }
 
 function onSessionEvent(type, s) {
   const name = toolName(s.tool);
   if (type === 'open') {
-    openGame(s.tool);
+    clearTimeout(hideT); openGame(s.tool);
     toGame({ type: 'game', payload: { type: 'mesai:generating', src: s.tool } });
   } else if (type === 'start' || type === 'resume') {
     if (gameWin) toGame({ type: 'game', payload: { type: 'mesai:generating', src: s.tool } });
@@ -117,6 +128,7 @@ function onSessionEvent(type, s) {
     }
     setAttention(true);
     notify(t('notif.done.title', { tool: name }), t('notif.done.body'));
+    if (shown) scheduleHide();
   } else if (type === 'wait') {
     if (gameWin) toGame({ type: 'banner', text: t('banner.wait', { tool: name }), cls: 'wait' }); // the match keeps going
     setAttention(true);
@@ -193,7 +205,7 @@ function setLogin(on) { if (!TEST) app.setLoginItemSettings({ openAtLogin: !!on,
 // ---------------------------------------------------------------- settings window
 function openSettings() {
   if (settingsWin && !settingsWin.isDestroyed()) { settingsWin.show(); settingsWin.focus(); return; }
-  settingsWin = new BrowserWindow({ width: 760, height: 760, title: t('set.title'), show: !TEST,
+  settingsWin = new BrowserWindow({ width: 680, height: 720, minWidth: 560, minHeight: 520, backgroundColor: '#fbf3df', title: t('set.title'), show: !TEST,
     webPreferences: { preload: path.join(__dirname, 'ui', 'settings-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   settingsWin.setMenuBarVisibility(false);
   settingsWin.loadFile(path.join(__dirname, 'ui', 'settings.html'));
@@ -236,7 +248,9 @@ function shot(win, file) { // test hook: screenshot a (hidden) window
 }
 
 // ---------------------------------------------------------------- boot
-app.on('second-instance', () => toggleGame());
+// `--ntt-event <tool> <start|stop|wait>`: ntt-notify started us because we were not running; replay that event
+function argvEvent(argv) { const i = argv.indexOf('--ntt-event'); if (i < 0) return false; const tool = String(argv[i + 1] || ''), event = String(argv[i + 2] || ''); if (/^[a-z0-9][a-z0-9-]{0,31}$/.test(tool) && ['start', 'stop', 'wait'].includes(event) && sessions) sessions.handle({ tool, event }); return true; }
+app.on('second-instance', (e, argv) => { if (!argvEvent(argv)) toggleGame(); });
 app.on('window-all-closed', e => { /* tray app: keep running */ });
 app.whenReady().then(async () => {
   if (process.platform === 'darwin' && app.dock) app.dock.hide();
@@ -244,7 +258,9 @@ app.whenReady().then(async () => {
   sessions = new Sessions({ debounceMs: S.debounceSec * 1000, idleMs: S.idleMin * 60000, isPaused: paused });
   for (const ev of ['open', 'start', 'resume', 'stop', 'wait', 'idle', 'suppressed']) sessions.on(ev, s => { report('session:' + ev, s); onSessionEvent(ev, s); });
   const port = Number(env.NTT_PORT || 39591);
-  listener = await startListener({ home: HOME, port, handlers: {
+  // where this app lives, so ntt-notify can start it (instead of a browser window) when it is not running
+  const appPath = !app.isPackaged ? null : process.platform === 'darwin' ? path.resolve(process.execPath, '..', '..', '..') : process.execPath;
+  listener = await startListener({ home: HOME, port, app: appPath, handlers: {
     onEvent: ev => sessions.handle(ev),
     onOpen: ({ src }) => { if (TEST && src === 'testshot') { if (gameWin && env.NTT_TEST_SHOT) shot(gameWin, env.NTT_TEST_SHOT.replace(/\.png$/, '-game.png')); return; } openGame(src || 'manual', { focus: true }); },
     getState: () => ({ sessions: sessions.active(), paused: paused(), window: gameWin && !gameWin.isDestroyed() ? { url: gameWin.__url, visible: gameWin.isVisible(), bounds: gameWin.getBounds() } : null, lastByTool: sessions.lastByTool }),
@@ -253,6 +269,8 @@ app.whenReady().then(async () => {
   tray = new Tray(icon(false));
   tray.on('click', () => { clearAttention(); if (process.platform !== 'darwin') toggleGame(); });
   applySettings();
+  if (FIRST_RUN && app.isPackaged && !TEST) { setLogin(true); saveSettings(); } // a tray helper is only useful if it is running
+  argvEvent(process.argv);
   if (env.NTT_OPEN_SETTINGS) openSettings();
 });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); watcher.stop(); if (sessions) sessions.dispose(); });

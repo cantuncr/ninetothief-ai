@@ -12,7 +12,7 @@ function adapters() {
 }
 const COMPANION_URL = 'https://ninetothief.onrender.com/landing/#p-desk'; // landing section with the companion download
 const out = s => process.stderr.write(s + '\n');
-const { C, width, pad, wrap, box, cols, tilde } = require('./ui');
+const { C, width, pad, wrap, box, cols, tilde, color, pixels, beside } = require('./ui');
 const HOTKEY = process.platform === 'darwin' ? '⌥⌘9' : 'Ctrl+Alt+9';
 
 let rl = null;
@@ -96,10 +96,19 @@ function list() {
 }
 
 // ---------------------------------------------------------------- the wizard
+let ART = null; try { ART = require('./art'); } catch (e) { }
+// logo + three of the office crew in pixel art (colour terminals ≥ 76 columns), else a plain box
+function banner(W) {
+  const tag = [C.red(C.bold('NINE TO THIEF')), C.cream('play while your AI works'), C.dim('A 90-second party game pops up'), C.dim('while your agent is busy, and'), C.dim('tells you the moment it is done.')];
+  if (!ART || !color || cols() < 76 || process.env.NINETOTHIEF_NO_ART) return box([tag[0] + C.dim('  ·  ') + tag[1], C.dim('A 90-second party game pops up while your agent is busy,'), C.dim('and tells you the moment it is done.')], { min: Math.min(W, 62) });
+  const logo = pixels(ART.logo), crew = beside(ART.cast.map(pixels), 1);
+  const right = [...crew, '', ...tag.map(t => ' ' + t)];
+  return beside([logo, (process.stderr.columns || 80) >= 110 ? beside([crew, tag.map(t => ' ' + t).concat(Array(2).fill(''))], 1) : crew], 3).map(l => '  ' + l).join('\n') + ((process.stderr.columns || 80) >= 110 ? '' : '\n\n' + tag.slice(0, 2).map(t => '  ' + t).join(C.dim('  ·  ')) + '\n' + '  ' + C.dim('A 90-second party game pops up while your agent is busy, and tells you the moment it is done.'));
+}
 async function setup(o, legacy) {
   const { A, c } = ctx(), W = cols() - 6;
   out('');
-  out(box([C.red(C.bold('NINE TO THIEF')) + C.dim('  ·  ') + C.cream('play while your AI works'), C.dim('A 90-second party game pops up while your agent is busy,'), C.dim('and tells you the moment it is done.')], { min: Math.min(W, 62) }));
+  out(banner(W));
   const all = A.list(c), found = all.filter(x => x.detected && !x.integrated), already = all.filter(x => x.integrated);
   const nameW = Math.max(12, ...found.concat(already).map(x => width(x.name)));
   out('\n  ' + C.bold('AI tools on this computer') + '\n');
@@ -160,7 +169,7 @@ async function setup(o, legacy) {
   }
   done();
   const ok = res.filter(e => e.r && e.r.changed).length + already.length;
-  out('\n' + box([
+  const fin = box([
     C.bold('How it works'),
     `${C.gold('•')} Your AI works more than a few seconds  ${C.dim('→')}  a game window opens`,
     `${C.gold('•')} It finishes  ${C.dim('→')}  you see ${C.green('"<tool> finished"')}`,
@@ -170,7 +179,9 @@ async function setup(o, legacy) {
     `${C.dim('Any long command')}   ninetothief -- npm test`,
     `${C.dim('Undo everything')}    ninetothief uninstall --all`,
     `${C.dim('Privacy')}            only start / stop / wait + tool name`,
-  ], { title: ok ? C.green('✓') + ' You\'re all set' : 'Nine to Thief', color: ok ? C.green : C.gold, min: Math.min(W, 62) }) + '\n');
+  ], { title: ok ? C.green('✓') + ' You\'re all set' : 'Nine to Thief', color: ok ? C.green : C.gold, min: Math.min(W, 62) });
+  if (ART && color && ok && (process.stderr.columns || 80) >= 96 && !process.env.NINETOTHIEF_NO_ART) out('\n' + beside([fin.split('\n'), pixels(ART.wave)], 2).join('\n') + '\n');
+  else out('\n' + fin + '\n');
   return 0;
 }
 

@@ -1,12 +1,24 @@
-:root { --bar: #1d1a2b; --fg: #f4f1ff; --ok: #2fbf71; --warn: #f5a623; }
-html, body { margin: 0; height: 100%; background: #000; color: var(--fg); font: 12px/1.2 -apple-system, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+:root { --bar: #211a14; --fg: #fbf3df; --muted: #bfae92; --ok: #2fbf71; --warn: #ffd23e; --red: #e8402e; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--fg); font: 600 12px/1.2 -apple-system, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
 body { display: flex; flex-direction: column; }
-#bar { height: 26px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 8px; background: var(--bar); -webkit-app-region: drag; user-select: none; }
-#bar button { -webkit-app-region: no-drag; background: transparent; color: var(--fg); border: 0; width: 24px; height: 22px; border-radius: 4px; cursor: pointer; font-size: 13px; }
-#bar button:hover { background: rgba(255,255,255,.15); }
-#status { opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#banner { padding: 2px 8px; border-radius: 10px; font-weight: 600; white-space: nowrap; -webkit-app-region: no-drag; cursor: pointer; }
+#bar { position: relative; height: 30px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; background: var(--bar); -webkit-app-region: drag; user-select: none; overflow: hidden; }
+/* while the AI works: a warm light sweeps along the bar */
+body.busy #bar::after { content: ''; position: absolute; inset: auto 0 0 0; height: 2px; background: linear-gradient(90deg, transparent, var(--warn), var(--red), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: sweep 1.6s linear infinite; }
+@keyframes sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+#logo { width: 20px; height: 20px; border-radius: 5px; flex: none; }
+#dots { display: inline-flex; gap: 3px; }
+#dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--warn); animation: hop .9s ease-in-out infinite; }
+#dots i:nth-child(2) { animation-delay: .15s; } #dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+#status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#timer { font: 700 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--warn); background: rgba(255,210,62,.12); padding: 2px 7px; border-radius: 8px; }
+body:not(.busy) #timer { color: var(--ok); background: rgba(47,191,113,.14); }
+#bar button { -webkit-app-region: no-drag; background: transparent; color: var(--muted); border: 0; width: 26px; height: 22px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+#bar button:hover { background: rgba(255,255,255,.12); color: var(--fg); }
+#bar #close:hover { background: var(--red); color: #fff; }
+#banner { padding: 3px 10px; border-radius: 10px; font-weight: 700; white-space: nowrap; -webkit-app-region: no-drag; cursor: pointer; }
 #banner.ok { background: var(--ok); color: #fff; }
-#banner.wait { background: var(--warn); color: #222; }
+#banner.wait { background: var(--warn); color: #211a14; }
 .grow { flex: 1; }
 iframe { flex: 1; border: 0; width: 100%; display: block; background: #000; }
+@media (prefers-reduced-motion: reduce) { body.busy #bar::after, #dots i { animation: none; } }

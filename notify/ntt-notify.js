@@ -67,6 +67,16 @@ function send() {
 //    `ninetothief setup`, or --fallback-npx (used by the Claude Code plugin). The CLI is started detached, with no
 //    stdin, so it never sees the hook payload either. Without either: silent no-op.
 function fallback() {
+  // the companion app is installed but not running: start it in the background with this event (start only)
+  const info = readJson(path.join(home(), 'companion.json'));
+  if (event === 'start' && info && typeof info.app === 'string' && fs.existsSync(info.app)) {
+    try {
+      const [cmd, args] = process.platform === 'darwin' ? ['open', ['-g', '-a', info.app, '--args', '--ntt-event', tool, event]] : [info.app, ['--ntt-event', tool, event]];
+      const env = Object.assign({}, process.env); delete env.ELECTRON_RUN_AS_NODE; // set by our launcher; the app must start as an app
+      require('child_process').spawn(cmd, args, { stdio: 'ignore', detached: true, windowsHide: true, env }).unref();
+      return finish();
+    } catch (e) { /* fall through to the CLI */ }
+  }
   const fb = readJson(path.join(home(), 'fallback.json'));
   const argv = fb && Array.isArray(fb.argv) && fb.argv.length ? fb.argv.map(String) : npx ? ['npx', '-y', 'ninetothief'] : null;
   const sub = { start: 'prompt', stop: 'stop' }[event];

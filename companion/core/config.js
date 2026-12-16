@@ -5,6 +5,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const DEFAULTS = {
   gameUrl: 'https://ninetothief.onrender.com', // free Render server for now; swap for the final domain
   debounceSec: 12,          // a session must work this long before the game opens
+  autoHideSec: 10,          // after the AI is done: hide the game this many seconds later unless you are playing (0 = keep it open)
   idleMin: 30,              // a start without stop for this long is marked idle
   hotkey: 'Alt+CommandOrControl+9',
   osNotifications: true,
@@ -31,6 +32,7 @@ function validate(patch) {
   const out = {};
   if ('gameUrl' in patch) { const u = new URL(String(patch.gameUrl)); if (!/^https?:$/.test(u.protocol)) throw new Error('game URL must be http(s)'); out.gameUrl = u.href.replace(/\/$/, ''); }
   if ('debounceSec' in patch) out.debounceSec = Math.max(0, Math.min(600, Number(patch.debounceSec) || 0));
+  if ('autoHideSec' in patch) out.autoHideSec = Math.max(0, Math.min(600, Number(patch.autoHideSec) || 0));
   if ('idleMin' in patch) out.idleMin = Math.max(1, Math.min(600, Number(patch.idleMin) || 30));
   for (const k of ['osNotifications', 'experimentalWatcher']) if (k in patch) out[k] = !!patch[k];
   if ('hotkey' in patch) out.hotkey = String(patch.hotkey).slice(0, 64);
@@ -39,6 +41,6 @@ function validate(patch) {
 }
 // game URL for quick mode
 function quickUrl(gameUrl, src) {
-  const u = new URL(gameUrl); u.searchParams.set('quick', '1'); u.searchParams.set('src', src || 'companion'); return u.href;
+  const u = new URL(gameUrl); u.searchParams.set('quick', '1'); u.searchParams.set('src', src || 'companion'); u.searchParams.set('shell', '1'); return u.href;
 }
 module.exports = { DEFAULTS, home, load, save, validate, quickUrl };
